@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Universal Calculator &amp; Converter</title>
-<style data-stitch-css-vh="3b18ecd198be87b2===
+<style data-stitch-css-vh="d22804c80be1f620===
   :root {
     --bg: #000000;
     --surface: #121212;
@@ -34,7 +34,7 @@
   }
 
   html, body {
-    height: 100%;
+    height: 100dvh;
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
@@ -58,25 +58,23 @@
 
   /* App Shell */
   .app {
-  width: 100%;
-  max-width: 480px;
-  height: 100dvh;
-  max-height: 100dvh;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  position: relative;
-  overflow: hidden;
-}
-
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
 
   /* Top Segmented Bar */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px 8px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 8px;
     gap: 10px;
     flex-shrink: 0;
     z-index: 10;
@@ -129,6 +127,7 @@
   /* Views */
   .view {
     flex: 1;
+    min-height: 0;
     display: none;
     flex-direction: column;
     overflow: hidden;
@@ -140,18 +139,17 @@
   }
 
   /* ==================== CALCULATOR VIEW ==================== */
-   .calc-display {
-    flex: 1;
-    min-height: 72px;
+  .calc-display {
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-end;
-    padding: 10px 20px 14px;
+    padding: 8px 20px 12px;
     gap: 6px;
     overflow: hidden;
   }
-
 
   .calc-status-row {
     width: 100%;
@@ -181,7 +179,7 @@
   .calc-expr-wrap::-webkit-scrollbar { display: none; }
 
   .calc-expr {
-    font-size: 36px;
+    font-size: clamp(32px, 5.2dvh, 46px);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -191,11 +189,11 @@
     transition: font-size 0.15s;
   }
 
-  .calc-expr.compact { font-size: 26px; }
-  .calc-expr.xcompact { font-size: 20px; }
+  .calc-expr.compact { font-size: clamp(24px, 3.8dvh, 32px); }
+  .calc-expr.xcompact { font-size: clamp(18px, 3dvh, 24px); }
 
   .calc-preview {
-    font-size: 20px;
+    font-size: clamp(18px, 2.8dvh, 22px);
     font-weight: 500;
     color: var(--muted);
     min-height: 26px;
@@ -214,23 +212,24 @@
   .sci-panel {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
+    gap: clamp(6px, 1dvh, 8px);
     padding: 0 14px;
     max-height: 0;
     opacity: 0;
     overflow: hidden;
+    flex-shrink: 0;
     transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
   }
 
   .sci-panel.open {
-    max-height: 170px;
+    max-height: clamp(130px, 21dvh, 175px);
     opacity: 1;
     padding: 6px 14px 10px;
   }
 
   .sci-key {
     position: relative;
-    height: 38px;
+    height: clamp(34px, 4.8dvh, 42px);
     border-radius: 12px;
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -270,19 +269,18 @@
   .sci-key.accent { color: var(--cyan); }
 
   /* Standard Keypad */
-   .keypad {
+  .keypad {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    padding: 6px 12px calc(10px + env(safe-area-inset-bottom));
+    gap: clamp(8px, 1.3dvh, 12px);
+    padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px));
     flex-shrink: 0;
   }
 
-
   .key {
     position: relative;
-    height: clamp(46px, 7.2dvh, 62px)
-    border-radius: 18px
+    height: clamp(54px, 8.2dvh, 76px);
+    border-radius: 20px;
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -365,7 +363,7 @@
   }
 
   .sci-open .key {
-    height: 50px;
+    height: clamp(44px, 6.4dvh, 58px);
     border-radius: 16px;
     font-size: 20px;
   }
@@ -1064,7 +1062,7 @@
   }
 
   html, body {
-    height: 100%;
+    height: 884px;
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
@@ -1104,7 +1102,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px 8px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 8px;
     gap: 10px;
     flex-shrink: 0;
     z-index: 10;
@@ -1157,6 +1155,7 @@
   /* Views */
   .view {
     flex: 1;
+    min-height: 0;
     display: none;
     flex-direction: column;
     overflow: hidden;
@@ -1169,13 +1168,13 @@
 
   /* ==================== CALCULATOR VIEW ==================== */
   .calc-display {
-    flex: 1;
-    min-height: 120px;
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-end;
-    padding: 10px 20px 14px;
+    padding: 8px 20px 12px;
     gap: 6px;
     overflow: hidden;
   }
@@ -1208,7 +1207,7 @@
   .calc-expr-wrap::-webkit-scrollbar { display: none; }
 
   .calc-expr {
-    font-size: 36px;
+    font-size: clamp(32px, 45px, 46px);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -1218,11 +1217,11 @@
     transition: font-size 0.15s;
   }
 
-  .calc-expr.compact { font-size: 26px; }
-  .calc-expr.xcompact { font-size: 20px; }
+  .calc-expr.compact { font-size: clamp(24px, 33px, 32px); }
+  .calc-expr.xcompact { font-size: clamp(18px, 26px, 24px); }
 
   .calc-preview {
-    font-size: 20px;
+    font-size: clamp(18px, 24px, 22px);
     font-weight: 500;
     color: var(--muted);
     min-height: 26px;
@@ -1241,23 +1240,24 @@
   .sci-panel {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
+    gap: clamp(6px, 8px, 8px);
     padding: 0 14px;
     max-height: 0;
     opacity: 0;
     overflow: hidden;
+    flex-shrink: 0;
     transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
   }
 
   .sci-panel.open {
-    max-height: 170px;
+    max-height: clamp(130px, 185px, 175px);
     opacity: 1;
     padding: 6px 14px 10px;
   }
 
   .sci-key {
     position: relative;
-    height: 38px;
+    height: clamp(34px, 42px, 42px);
     border-radius: 12px;
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1300,14 +1300,14 @@
   .keypad {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    padding: 8px 14px calc(14px + env(safe-area-inset-bottom));
+    gap: clamp(8px, 11px, 12px);
+    padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px));
     flex-shrink: 0;
   }
 
   .key {
     position: relative;
-    height: 60px;
+    height: clamp(54px, 72px, 76px);
     border-radius: 20px;
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1391,7 +1391,7 @@
   }
 
   .sci-open .key {
-    height: 50px;
+    height: clamp(44px, 56px, 58px);
     border-radius: 16px;
     font-size: 20px;
   }
