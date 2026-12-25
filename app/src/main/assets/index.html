@@ -1,0 +1,4446 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Universal Calculator &amp; Converter</title>
+<style data-stitch-css-vh="3b18ecd198be87b2===
+  :root {
+    --bg: #000000;
+    --surface: #121212;
+    --surface-2: #1B1B1B;
+    --surface-3: #252525;
+    --border: #242424;
+    --text: #FFFFFF;
+    --muted: #9E9E9E;
+    --orange: #FF7A00;
+    --orange-dim: rgba(255, 122, 0, 0.16);
+    --cyan: #00E5FF;
+    --cyan-dim: rgba(0, 229, 255, 0.14);
+    --danger: #FF4D4F;
+    --success: #00E676;
+    --warn: #FFB300;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, &#34;Segoe UI&#34;, Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+    outline: none;
+  }
+
+  button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* App Shell */
+  .app {
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Top Segmented Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 8px;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .segmented {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    flex: 1;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .seg-btn {
+    flex: 1;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: background 0.2s, color 0.2s;
+    text-align: center;
+  }
+
+  .seg-btn.active {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: transform 0.12s, color 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn.active { color: var(--orange); border-color: var(--orange); }
+
+  /* Views */
+  .view {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .view.active {
+    display: flex;
+  }
+
+  /* ==================== CALCULATOR VIEW ==================== */
+  .calc-display {
+    flex: 1;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 10px 20px 14px;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .calc-status-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: auto;
+  }
+
+  .angle-pill {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--cyan);
+  }
+
+  .calc-expr-wrap {
+    width: 100%;
+    overflow-x: auto;
+    text-align: right;
+    scrollbar-width: none;
+  }
+  .calc-expr-wrap::-webkit-scrollbar { display: none; }
+
+  .calc-expr {
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    transition: font-size 0.15s;
+  }
+
+  .calc-expr.compact { font-size: 26px; }
+  .calc-expr.xcompact { font-size: 20px; }
+
+  .calc-preview {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--muted);
+    min-height: 26px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .calc-preview.has-result { color: var(--cyan); }
+  .calc-preview.is-error { color: var(--danger); font-size: 15px; }
+
+  /* Scientific Panel */
+  .sci-panel {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    padding: 0 14px;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+  }
+
+  .sci-panel.open {
+    max-height: 170px;
+    opacity: 1;
+    padding: 6px 14px 10px;
+  }
+
+  .sci-key {
+    position: relative;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sci-key::after {
+    content: &#39;&#39;;
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 4px 14px rgba(0, 229, 255, 0.28), inset 0 0 0 1px rgba(0, 229, 255, 0.45);
+    transition: opacity 120ms ease;
+  }
+
+  .sci-key.pressed,
+  .sci-key:active {
+    transform: translateY(-2px) scale(1.04);
+    color: var(--text);
+  }
+
+  .sci-key.pressed::after,
+  .sci-key:active::after {
+    opacity: 1;
+  }
+
+  .sci-key.accent { color: var(--cyan); }
+
+  /* Standard Keypad */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 8px 14px calc(14px + env(safe-area-inset-bottom));
+    flex-shrink: 0;
+  }
+
+  .key {
+    position: relative;
+    height: 60px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .key::after {
+    content: &#39;&#39;;
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 6px 18px rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.26);
+    transition: opacity 120ms ease;
+  }
+
+  .key.pressed,
+  .key:active {
+    transform: translateY(-2px) scale(1.04);
+    z-index: 2;
+  }
+
+  .key.pressed::after,
+  .key:active::after {
+    opacity: 1;
+  }
+
+  .key.fn {
+    background: var(--surface-2);
+    border-color: rgba(0, 229, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(0, 229, 255, 0.1);
+    color: var(--cyan);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .key.fn::after {
+    box-shadow: 0 6px 18px rgba(0, 229, 255, 0.28), inset 0 0 0 1px rgba(0, 229, 255, 0.45);
+  }
+
+  .key.op {
+    background: var(--orange-dim);
+    border-color: rgba(255, 122, 0, 0.25);
+    box-shadow: inset 0 1px 0 rgba(255, 122, 0, 0.16);
+    color: var(--orange);
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  .key.op::after {
+    box-shadow: 0 6px 18px rgba(255, 122, 0, 0.34), inset 0 0 0 1px rgba(255, 122, 0, 0.55);
+  }
+
+  .key.eq {
+    background: var(--orange);
+    border-color: rgba(255, 160, 64, 0.5);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    color: #000000;
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .key.eq::after {
+    box-shadow: 0 8px 22px rgba(255, 122, 0, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  }
+
+  .key.sci-toggle.on {
+    background: var(--cyan-dim);
+    color: var(--cyan);
+    border: 1px solid rgba(0, 229, 255, 0.38);
+  }
+
+  .sci-open .key {
+    height: 50px;
+    border-radius: 16px;
+    font-size: 20px;
+  }
+
+  /* History Drawer */
+  .drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .drawer-backdrop.open { display: flex; }
+
+  .drawer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 22px 22px 0 0;
+    max-height: 72%;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    animation: slideUp 0.2s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drawer-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .drawer-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .text-btn {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--orange);
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+
+  .history-list {
+    overflow-y: auto;
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .history-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    text-align: right;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .history-item:active { border-color: var(--orange); }
+
+  .history-expr {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 2px;
+    word-break: break-all;
+  }
+
+  .history-res {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 36px 16px;
+    font-size: 14px;
+  }
+
+  /* ==================== CONVERTER GRID VIEW ==================== */
+  .grid-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 14px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .grid-scroll::-webkit-scrollbar { width: 4px; }
+  .grid-scroll::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 4px; }
+
+  .conv-search-wrap {
+    padding: 4px 14px 8px;
+    flex-shrink: 0;
+  }
+
+  .conv-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0 12px;
+    height: 40px;
+    transition: border-color 0.15s;
+  }
+
+  .conv-search-box:focus-within {
+    border-color: var(--cyan);
+  }
+
+  .conv-search-box svg {
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .conv-search-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    font-size: 14px;
+    color: var(--text);
+    min-width: 0;
+  }
+
+  .conv-search-input::placeholder {
+    color: var(--muted);
+  }
+
+  .conv-search-clear {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    background: var(--surface-2);
+  }
+
+  .conv-search-clear.show {
+    display: flex;
+  }
+
+  .cat-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 14px 4px 10px;
+  }
+
+  .cat-label:first-child { margin-top: 4px; }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .tool-tile {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border-radius: 18px;
+    padding: 14px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 92px;
+    will-change: transform;
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .tool-tile::after {
+    content: &#39;&#39;;
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 6px 18px rgba(255, 122, 0, 0.26), inset 0 0 0 1px rgba(255, 122, 0, 0.55);
+    transition: opacity 120ms ease;
+  }
+
+  .tool-tile.pressed,
+  .tool-tile:active {
+    transform: translateY(-2px) scale(1.04);
+    z-index: 2;
+  }
+
+  .tool-tile.pressed::after,
+  .tool-tile:active::after {
+    opacity: 1;
+  }
+
+  .tool-tile svg {
+    width: 24px;
+    height: 24px;
+    color: var(--text);
+  }
+
+  .tool-tile span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  /* ==================== TOOL DETAIL SCREEN ==================== */
+  .tool-screen {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+  }
+
+  .tool-screen.open {
+    display: flex;
+    animation: fadeIn 0.16s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(14px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .tool-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+  }
+
+  .back-btn:active { transform: scale(0.92); }
+
+  .tool-title {
+    font-size: 17px;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .tool-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Shared Form / Card Components inside Tools */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .input-box {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s;
+  }
+
+  .input-box:focus { border-color: var(--cyan); }
+
+  .select-box {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    appearance: none;
+    background-image: url(&#34;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;16&#39; height=&#39;16&#39; viewBox=&#39;0 0 24 24&#39; fill=&#39;none&#39; stroke=&#39;%239E9E9E&#39; stroke-width=&#39;2&#39; stroke-linecap=&#39;round&#39; stroke-linejoin=&#39;round&#39;%3E%3Cpolyline points=&#39;6 9 12 15 18 9&#39;/%3E%3C/svg%3E&#34;);
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 32px;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .pill-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 12px;
+    flex-wrap: wrap;
+  }
+
+  .pill-tab {
+    flex: 1;
+    min-width: 70px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .pill-tab.active {
+    background: var(--orange);
+    color: #000000;
+  }
+
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .preset-btn {
+    flex: 1;
+    min-width: 56px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+  }
+
+  .preset-btn.active {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .swap-row {
+    display: flex;
+    justify-content: center;
+    margin: -6px 0;
+    z-index: 2;
+  }
+
+  .swap-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .swap-btn:active { transform: rotate(180deg); transition: transform 0.2s; }
+
+  .result-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .result-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .result-main {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+  }
+
+  .result-main.orange { color: var(--orange); }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+
+  .stat-box .k {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-box .v {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+  }
+
+  .action-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--orange);
+    color: #000000;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .action-btn.secondary {
+    background: var(--surface-2);
+    color: var(--cyan);
+    border: 1px solid var(--border);
+  }
+
+  .error-banner {
+    background: rgba(255, 77, 79, 0.14);
+    border: 1px solid rgba(255, 77, 79, 0.4);
+    color: #FF8A8A;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .step-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #D4D4D4;
+    font-family: var(--font-mono);
+    white-space: pre-wrap;
+  }
+
+  .bmi-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #00E5FF 0%, #00E676 35%, #FFB300 68%, #FF4D4F 100%);
+    position: relative;
+    margin: 8px 0 4px;
+  }
+
+  .bmi-marker {
+    position: absolute;
+    top: -4px;
+    width: 6px;
+    height: 18px;
+    border-radius: 3px;
+    background: #FFFFFF;
+    border: 1px solid #000;
+    transform: translateX(-50%);
+    transition: left 0.2s;
+  }
+
+  .rate-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rate-row:last-child { border-bottom: none; }
+
+  /* Tally-style GST Ledger */
+  .tally-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tally-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .tally-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .tally-row .lbl {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .tally-row .val {
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tally-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  .tally-total .lbl {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .tally-total .val {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--orange);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .copy-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 600;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  }
+
+  .copy-chip:active { transform: scale(0.94); }
+  .copy-chip.copied {
+    border-color: var(--success);
+    color: var(--success);
+    background: rgba(0, 230, 118, 0.12);
+  }
+
+  .switch-btn {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    position: relative;
+    transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .switch-btn::after {
+    content: &#39;&#39;;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .switch-btn.on {
+    background: var(--orange-dim);
+    border-color: var(--orange);
+  }
+
+  .switch-btn.on::after {
+    transform: translateX(18px);
+    background: var(--orange);
+  }
+">
+  :root {
+    --bg: #000000;
+    --surface: #121212;
+    --surface-2: #1B1B1B;
+    --surface-3: #252525;
+    --border: #242424;
+    --text: #FFFFFF;
+    --muted: #9E9E9E;
+    --orange: #FF7A00;
+    --orange-dim: rgba(255, 122, 0, 0.16);
+    --cyan: #00E5FF;
+    --cyan-dim: rgba(0, 229, 255, 0.14);
+    --danger: #FF4D4F;
+    --success: #00E676;
+    --warn: #FFB300;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+    outline: none;
+  }
+
+  button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* App Shell */
+  .app {
+    width: 100%;
+    max-width: 430px;
+    height: 884px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Top Segmented Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 8px;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .segmented {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    flex: 1;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .seg-btn {
+    flex: 1;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: background 0.2s, color 0.2s;
+    text-align: center;
+  }
+
+  .seg-btn.active {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: transform 0.12s, color 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn.active { color: var(--orange); border-color: var(--orange); }
+
+  /* Views */
+  .view {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .view.active {
+    display: flex;
+  }
+
+  /* ==================== CALCULATOR VIEW ==================== */
+  .calc-display {
+    flex: 1;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 10px 20px 14px;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .calc-status-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: auto;
+  }
+
+  .angle-pill {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--cyan);
+  }
+
+  .calc-expr-wrap {
+    width: 100%;
+    overflow-x: auto;
+    text-align: right;
+    scrollbar-width: none;
+  }
+  .calc-expr-wrap::-webkit-scrollbar { display: none; }
+
+  .calc-expr {
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    transition: font-size 0.15s;
+  }
+
+  .calc-expr.compact { font-size: 26px; }
+  .calc-expr.xcompact { font-size: 20px; }
+
+  .calc-preview {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--muted);
+    min-height: 26px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .calc-preview.has-result { color: var(--cyan); }
+  .calc-preview.is-error { color: var(--danger); font-size: 15px; }
+
+  /* Scientific Panel */
+  .sci-panel {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    padding: 0 14px;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+  }
+
+  .sci-panel.open {
+    max-height: 170px;
+    opacity: 1;
+    padding: 6px 14px 10px;
+  }
+
+  .sci-key {
+    position: relative;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sci-key::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 4px 14px rgba(0, 229, 255, 0.28), inset 0 0 0 1px rgba(0, 229, 255, 0.45);
+    transition: opacity 120ms ease;
+  }
+
+  .sci-key.pressed,
+  .sci-key:active {
+    transform: translateY(-2px) scale(1.04);
+    color: var(--text);
+  }
+
+  .sci-key.pressed::after,
+  .sci-key:active::after {
+    opacity: 1;
+  }
+
+  .sci-key.accent { color: var(--cyan); }
+
+  /* Standard Keypad */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 8px 14px calc(14px + env(safe-area-inset-bottom));
+    flex-shrink: 0;
+  }
+
+  .key {
+    position: relative;
+    height: 60px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .key::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 6px 18px rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.26);
+    transition: opacity 120ms ease;
+  }
+
+  .key.pressed,
+  .key:active {
+    transform: translateY(-2px) scale(1.04);
+    z-index: 2;
+  }
+
+  .key.pressed::after,
+  .key:active::after {
+    opacity: 1;
+  }
+
+  .key.fn {
+    background: var(--surface-2);
+    border-color: rgba(0, 229, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(0, 229, 255, 0.1);
+    color: var(--cyan);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .key.fn::after {
+    box-shadow: 0 6px 18px rgba(0, 229, 255, 0.28), inset 0 0 0 1px rgba(0, 229, 255, 0.45);
+  }
+
+  .key.op {
+    background: var(--orange-dim);
+    border-color: rgba(255, 122, 0, 0.25);
+    box-shadow: inset 0 1px 0 rgba(255, 122, 0, 0.16);
+    color: var(--orange);
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  .key.op::after {
+    box-shadow: 0 6px 18px rgba(255, 122, 0, 0.34), inset 0 0 0 1px rgba(255, 122, 0, 0.55);
+  }
+
+  .key.eq {
+    background: var(--orange);
+    border-color: rgba(255, 160, 64, 0.5);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    color: #000000;
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .key.eq::after {
+    box-shadow: 0 8px 22px rgba(255, 122, 0, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  }
+
+  .key.sci-toggle.on {
+    background: var(--cyan-dim);
+    color: var(--cyan);
+    border: 1px solid rgba(0, 229, 255, 0.38);
+  }
+
+  .sci-open .key {
+    height: 50px;
+    border-radius: 16px;
+    font-size: 20px;
+  }
+
+  /* History Drawer */
+  .drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .drawer-backdrop.open { display: flex; }
+
+  .drawer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 22px 22px 0 0;
+    max-height: 72%;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    animation: slideUp 0.2s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drawer-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .drawer-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .text-btn {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--orange);
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+
+  .history-list {
+    overflow-y: auto;
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .history-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    text-align: right;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .history-item:active { border-color: var(--orange); }
+
+  .history-expr {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 2px;
+    word-break: break-all;
+  }
+
+  .history-res {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 36px 16px;
+    font-size: 14px;
+  }
+
+  /* ==================== CONVERTER GRID VIEW ==================== */
+  .grid-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 14px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .grid-scroll::-webkit-scrollbar { width: 4px; }
+  .grid-scroll::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 4px; }
+
+  .conv-search-wrap {
+    padding: 4px 14px 8px;
+    flex-shrink: 0;
+  }
+
+  .conv-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0 12px;
+    height: 40px;
+    transition: border-color 0.15s;
+  }
+
+  .conv-search-box:focus-within {
+    border-color: var(--cyan);
+  }
+
+  .conv-search-box svg {
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .conv-search-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    font-size: 14px;
+    color: var(--text);
+    min-width: 0;
+  }
+
+  .conv-search-input::placeholder {
+    color: var(--muted);
+  }
+
+  .conv-search-clear {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    background: var(--surface-2);
+  }
+
+  .conv-search-clear.show {
+    display: flex;
+  }
+
+  .cat-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 14px 4px 10px;
+  }
+
+  .cat-label:first-child { margin-top: 4px; }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .tool-tile {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border-radius: 18px;
+    padding: 14px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 92px;
+    will-change: transform;
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .tool-tile::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 6px 18px rgba(255, 122, 0, 0.26), inset 0 0 0 1px rgba(255, 122, 0, 0.55);
+    transition: opacity 120ms ease;
+  }
+
+  .tool-tile.pressed,
+  .tool-tile:active {
+    transform: translateY(-2px) scale(1.04);
+    z-index: 2;
+  }
+
+  .tool-tile.pressed::after,
+  .tool-tile:active::after {
+    opacity: 1;
+  }
+
+  .tool-tile svg {
+    width: 24px;
+    height: 24px;
+    color: var(--text);
+  }
+
+  .tool-tile span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  /* ==================== TOOL DETAIL SCREEN ==================== */
+  .tool-screen {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+  }
+
+  .tool-screen.open {
+    display: flex;
+    animation: fadeIn 0.16s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(14px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .tool-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+  }
+
+  .back-btn:active { transform: scale(0.92); }
+
+  .tool-title {
+    font-size: 17px;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .tool-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Shared Form / Card Components inside Tools */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .input-box {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s;
+  }
+
+  .input-box:focus { border-color: var(--cyan); }
+
+  .select-box {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239E9E9E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 32px;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .pill-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 12px;
+    flex-wrap: wrap;
+  }
+
+  .pill-tab {
+    flex: 1;
+    min-width: 70px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .pill-tab.active {
+    background: var(--orange);
+    color: #000000;
+  }
+
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .preset-btn {
+    flex: 1;
+    min-width: 56px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+  }
+
+  .preset-btn.active {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .swap-row {
+    display: flex;
+    justify-content: center;
+    margin: -6px 0;
+    z-index: 2;
+  }
+
+  .swap-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .swap-btn:active { transform: rotate(180deg); transition: transform 0.2s; }
+
+  .result-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .result-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .result-main {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+  }
+
+  .result-main.orange { color: var(--orange); }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+
+  .stat-box .k {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-box .v {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+  }
+
+  .action-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--orange);
+    color: #000000;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .action-btn.secondary {
+    background: var(--surface-2);
+    color: var(--cyan);
+    border: 1px solid var(--border);
+  }
+
+  .error-banner {
+    background: rgba(255, 77, 79, 0.14);
+    border: 1px solid rgba(255, 77, 79, 0.4);
+    color: #FF8A8A;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .step-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #D4D4D4;
+    font-family: var(--font-mono);
+    white-space: pre-wrap;
+  }
+
+  .bmi-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #00E5FF 0%, #00E676 35%, #FFB300 68%, #FF4D4F 100%);
+    position: relative;
+    margin: 8px 0 4px;
+  }
+
+  .bmi-marker {
+    position: absolute;
+    top: -4px;
+    width: 6px;
+    height: 18px;
+    border-radius: 3px;
+    background: #FFFFFF;
+    border: 1px solid #000;
+    transform: translateX(-50%);
+    transition: left 0.2s;
+  }
+
+  .rate-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rate-row:last-child { border-bottom: none; }
+
+  /* Tally-style GST Ledger */
+  .tally-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tally-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .tally-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .tally-row .lbl {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .tally-row .val {
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tally-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  .tally-total .lbl {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .tally-total .val {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--orange);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .copy-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 600;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  }
+
+  .copy-chip:active { transform: scale(0.94); }
+  .copy-chip.copied {
+    border-color: var(--success);
+    color: var(--success);
+    background: rgba(0, 230, 118, 0.12);
+  }
+
+  .switch-btn {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    position: relative;
+    transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .switch-btn::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .switch-btn.on {
+    background: var(--orange-dim);
+    border-color: var(--orange);
+  }
+
+  .switch-btn.on::after {
+    transform: translateX(18px);
+    background: var(--orange);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="icon-btn" id="btnHistory" title="Calculation History" aria-label="Calculation History">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polyline points="12 7 12 12 15.5 14"></polyline>
+      </svg>
+    </button>
+
+    <div class="segmented" role="tablist">
+      <button class="seg-btn active" data-tab="calculator" role="tab" aria-selected="true">Calculator</button>
+      <button class="seg-btn" data-tab="converter" role="tab" aria-selected="false">Converter</button>
+    </div>
+
+    <button class="icon-btn" id="btnAngleTop" title="Toggle DEG / RAD" aria-label="Toggle DEG / RAD">
+      <span id="angleLabelTop" style="font-size:11px;font-weight:700;color:var(--cyan);">DEG</span>
+    </button>
+  </header>
+
+  <!-- ==================== CALCULATOR VIEW ==================== -->
+  <section class="view active" id="view-calculator">
+    <div class="calc-display">
+      <div class="calc-expr-wrap" id="exprWrap">
+        <div class="calc-expr" id="calcExpr">0</div>
+      </div>
+      <div class="calc-preview" id="calcPreview"></div>
+    </div>
+
+    <!-- Expandable Scientific Panel -->
+    <div class="sci-panel" id="sciPanel">
+      <button class="sci-key" data-sci="sin(">sin</button>
+      <button class="sci-key" data-sci="cos(">cos</button>
+      <button class="sci-key" data-sci="tan(">tan</button>
+      <button class="sci-key" data-sci="log(">log</button>
+      <button class="sci-key" data-sci="ln(">ln</button>
+      <button class="sci-key" data-sci="√(">√</button>
+      <button class="sci-key" data-sci="^">xʸ</button>
+      <button class="sci-key" data-sci="!">x!</button>
+      <button class="sci-key accent" data-sci="π">π</button>
+      <button class="sci-key accent" data-sci="e">e</button>
+      <button class="sci-key" data-sci="(">(</button>
+      <button class="sci-key" data-sci=")">)</button>
+      <button class="sci-key" data-sci="abs(">|x|</button>
+      <button class="sci-key" data-sci="^(2)">x²</button>
+      <button class="sci-key" data-sci="1/(">1/x</button>
+    </div>
+
+    <!-- Standard Keypad -->
+    <div class="keypad" id="keypad">
+      <button class="key fn" data-action="clear">AC</button>
+      <button class="key fn" data-action="backspace" aria-label="Backspace">⌫</button>
+      <button class="key fn" data-val="%">%</button>
+      <button class="key op" data-val="÷">÷</button>
+
+      <button class="key" data-val="7">7</button>
+      <button class="key" data-val="8">8</button>
+      <button class="key" data-val="9">9</button>
+      <button class="key op" data-val="×">×</button>
+
+      <button class="key" data-val="4">4</button>
+      <button class="key" data-val="5">5</button>
+      <button class="key" data-val="6">6</button>
+      <button class="key op" data-val="−">−</button>
+
+      <button class="key" data-val="1">1</button>
+      <button class="key" data-val="2">2</button>
+      <button class="key" data-val="3">3</button>
+      <button class="key op" data-val="+">+</button>
+
+      <button class="key fn sci-toggle" id="btnSciToggle" title="Scientific Functions" aria-label="Scientific Functions">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19h16"></path>
+          <path d="M4 15l4-8 4 6 4-9 4 11"></path>
+        </svg>
+      </button>
+      <button class="key" data-val="0">0</button>
+      <button class="key" data-val=".">.</button>
+      <button class="key eq" data-action="equals">=</button>
+    </div>
+
+    <!-- History Drawer -->
+    <div class="drawer-backdrop" id="historyDrawer">
+      <div class="drawer">
+        <div class="drawer-head">
+          <span class="drawer-title">Calculation History</span>
+          <div class="drawer-actions">
+            <button class="text-btn" id="btnClearHistory">Clear</button>
+            <button class="icon-btn" id="btnCloseHistory" aria-label="Close">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CONVERTER GRID VIEW ==================== -->
+  <section class="view" id="view-converter">
+    <div class="conv-search-wrap">
+      <div class="conv-search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" class="conv-search-input" id="convSearch" placeholder="Search tools &amp; converters..." autocomplete="off" spellcheck="false">
+        <button class="conv-search-clear" id="convSearchClear" aria-label="Clear search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="grid-scroll" id="converterGridRoot"></div>
+  </section>
+
+  <!-- ==================== TOOL DETAIL SCREEN ==================== -->
+  <section class="tool-screen" id="toolScreen">
+    <div class="tool-header">
+      <button class="back-btn" id="btnToolBack" aria-label="Back to Converter">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <div class="tool-title" id="toolTitle">Tool</div>
+    </div>
+    <div class="tool-body" id="toolBody"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== SAFE STORAGE ==================== */
+  const storage = {
+    get(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    },
+    set(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch { /* ignore */ }
+    }
+  };
+
+  /* ==================== NAVIGATION ==================== */
+  const segBtns = document.querySelectorAll('.seg-btn');
+  const viewCalc = document.getElementById('view-calculator');
+  const viewConv = document.getElementById('view-converter');
+  const btnHistory = document.getElementById('btnHistory');
+  const btnAngleTop = document.getElementById('btnAngleTop');
+  const toolScreen = document.getElementById('toolScreen');
+
+  function switchTab(tab) {
+    segBtns.forEach(b => {
+      const active = b.dataset.tab === tab;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active);
+    });
+    viewCalc.classList.toggle('active', tab === 'calculator');
+    viewConv.classList.toggle('active', tab === 'converter');
+    btnHistory.style.visibility = tab === 'calculator' ? 'visible' : 'hidden';
+    btnAngleTop.style.visibility = tab === 'calculator' ? 'visible' : 'hidden';
+    if (tab === 'calculator') toolScreen.classList.remove('open');
+  }
+
+  segBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* ==================== SCIENTIFIC CALCULATOR ENGINE ==================== */
+  let expr = '0';
+  let isDeg = true;
+  let justEvaluated = false;
+  let history = storage.get('ucalc_history', []);
+
+  const calcExprEl = document.getElementById('calcExpr');
+  const calcPreviewEl = document.getElementById('calcPreview');
+  const exprWrap = document.getElementById('exprWrap');
+  const sciPanel = document.getElementById('sciPanel');
+  const keypad = document.getElementById('keypad');
+  const btnSciToggle = document.getElementById('btnSciToggle');
+  const angleLabelTop = document.getElementById('angleLabelTop');
+
+  btnAngleTop.addEventListener('click', () => {
+    isDeg = !isDeg;
+    angleLabelTop.textContent = isDeg ? 'DEG' : 'RAD';
+    updateDisplay();
+  });
+
+  btnSciToggle.addEventListener('click', () => {
+    const open = sciPanel.classList.toggle('open');
+    keypad.classList.toggle('sci-open', open);
+    btnSciToggle.classList.toggle('on', open);
+  });
+
+  function formatNumber(n) {
+    if (typeof n !== 'number' || !Number.isFinite(n)) return null;
+    if (Math.abs(n) < 1e-12 && n !== 0) return n.toExponential(6).replace(/\.?0+e/, 'e');
+    if (Math.abs(n) >= 1e12 || (Math.abs(n) > 0 && Math.abs(n) < 1e-7)) {
+      return Number(n.toPrecision(10)).toString();
+    }
+    const rounded = Math.round(n * 1e10) / 1e10;
+    return rounded.toString();
+  }
+
+  function factorial(n) {
+    if (n < 0 || !Number.isInteger(n)) throw new Error('Factorial requires non-negative integer');
+    if (n > 170) throw new Error('Overflow');
+    let res = 1;
+    for (let i = 2; i <= n; i++) res *= i;
+    return res;
+  }
+
+  /* Tokenizer & Recursive Descent Parser */
+  function evaluateExpression(raw) {
+    if (!raw || raw.trim() === '') return null;
+    // Auto-close unmatched open parentheses for live preview
+    let s = raw.replace(/\s+/g, '');
+    let openCount = 0;
+    for (const ch of s) {
+      if (ch === '(') openCount++;
+      else if (ch === ')') openCount--;
+    }
+    if (openCount > 0) s += ')'.repeat(openCount);
+
+    const tokens = [];
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (/[0-9.]/.test(ch)) {
+        let numStr = '';
+        let dots = 0;
+        while (i < s.length && /[0-9.]/.test(s[i])) {
+          if (s[i] === '.') dots++;
+          if (dots > 1) throw new Error('Invalid number');
+          numStr += s[i++];
+        }
+        if (numStr === '.') throw new Error('Invalid number');
+        tokens.push({ type: 'num', val: parseFloat(numStr) });
+        continue;
+      }
+      if (/[a-zA-Z√]/.test(ch)) {
+        let id = '';
+        while (i < s.length && /[a-zA-Z√]/.test(s[i])) id += s[i++];
+        if (id === 'e') {
+          tokens.push({ type: 'num', val: Math.E });
+        } else {
+          tokens.push({ type: 'fn', val: id });
+        }
+        continue;
+      }
+      if (ch === 'π') {
+        tokens.push({ type: 'num', val: Math.PI });
+        i++;
+        continue;
+      }
+      if ('+-−×÷*/%^!()'.includes(ch)) {
+        const mapped = ch === '−' ? '-' : ch === '×' ? '*' : ch === '÷' ? '/' : ch;
+        tokens.push({ type: 'op', val: mapped });
+        i++;
+        continue;
+      }
+      throw new Error('Invalid character');
+    }
+
+    // Insert implicit multiplication: num|)|!|π followed by num|(|fn
+    const finalTokens = [];
+    for (let k = 0; k < tokens.length; k++) {
+      const cur = tokens[k];
+      const prev = finalTokens[finalTokens.length - 1];
+      if (prev) {
+        const prevEndsVal = prev.type === 'num' || (prev.type === 'op' && (prev.val === ')' || prev.val === '!'));
+        const curStartsVal = cur.type === 'num' || cur.type === 'fn' || (cur.type === 'op' && cur.val === '(');
+        if (prevEndsVal && curStartsVal) {
+          finalTokens.push({ type: 'op', val: '*' });
+        }
+      }
+      finalTokens.push(cur);
+    }
+
+    let pos = 0;
+    const peek = () => finalTokens[pos];
+    const consume = () => finalTokens[pos++];
+
+    function parseExpr() {
+      let left = parseTerm();
+      while (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+        const op = consume().val;
+        const right = parseTerm();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    }
+
+    function parseTerm() {
+      let left = parsePower();
+      while (peek() && peek().type === 'op' && (peek().val === '*' || peek().val === '/')) {
+        const op = consume().val;
+        const right = parsePower();
+        if (op === '/') {
+          if (right === 0) throw new Error('Cannot divide by 0');
+          left = left / right;
+        } else {
+          left = left * right;
+        }
+      }
+      return left;
+    }
+
+    function parsePower() {
+      let base = parseUnary();
+      if (peek() && peek().type === 'op' && peek().val === '^') {
+        consume();
+        const exp = parsePower(); // right-associative
+        const r = Math.pow(base, exp);
+        if (!Number.isFinite(r)) throw new Error('Math error');
+        return r;
+      }
+      return base;
+    }
+
+    function parseUnary() {
+      if (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+        const op = consume().val;
+        const val = parseUnary();
+        return op === '-' ? -val : val;
+      }
+      return parsePostfix();
+    }
+
+    function parsePostfix() {
+      let val = parsePrimary();
+      while (peek() && peek().type === 'op' && (peek().val === '!' || peek().val === '%')) {
+        const op = consume().val;
+        if (op === '!') val = factorial(val);
+        else val = val / 100;
+      }
+      return val;
+    }
+
+    function parsePrimary() {
+      const t = peek();
+      if (!t) throw new Error('Incomplete expression');
+      if (t.type === 'num') {
+        consume();
+        return t.val;
+      }
+      if (t.type === 'op' && t.val === '(') {
+        consume();
+        const val = parseExpr();
+        if (!peek() || peek().val !== ')') throw new Error('Mismatched brackets');
+        consume();
+        return val;
+      }
+      if (t.type === 'fn') {
+        const fnName = consume().val;
+        if (!peek() || peek().val !== '(') throw new Error('Expected (');
+        consume();
+        const arg = parseExpr();
+        if (!peek() || peek().val !== ')') throw new Error('Mismatched brackets');
+        consume();
+
+        const rad = isDeg ? (arg * Math.PI) / 180 : arg;
+        switch (fnName) {
+          case 'sin': return Math.abs(Math.sin(rad)) < 1e-15 ? 0 : Math.sin(rad);
+          case 'cos': return Math.abs(Math.cos(rad)) < 1e-15 ? 0 : Math.cos(rad);
+          case 'tan': {
+            if (Math.abs(Math.cos(rad)) < 1e-15) throw new Error('Undefined (tan)');
+            return Math.tan(rad);
+          }
+          case 'log': {
+            if (arg <= 0) throw new Error('Invalid domain for log');
+            return Math.log10(arg);
+          }
+          case 'ln': {
+            if (arg <= 0) throw new Error('Invalid domain for ln');
+            return Math.log(arg);
+          }
+          case '√':
+          case 'sqrt': {
+            if (arg < 0) throw new Error('Invalid domain for √');
+            return Math.sqrt(arg);
+          }
+          case 'abs': return Math.abs(arg);
+          default: throw new Error('Unknown function: ' + fnName);
+        }
+      }
+      throw new Error('Syntax error');
+    }
+
+    const result = parseExpr();
+    if (pos < finalTokens.length) throw new Error('Syntax error');
+    if (!Number.isFinite(result)) throw new Error('Math error');
+    return result;
+  }
+
+  function updateDisplay() {
+    calcExprEl.textContent = expr;
+    calcExprEl.classList.toggle('compact', expr.length > 12 && expr.length <= 20);
+    calcExprEl.classList.toggle('xcompact', expr.length > 20);
+    exprWrap.scrollLeft = exprWrap.scrollWidth;
+
+    calcPreviewEl.classList.remove('has-result', 'is-error');
+    if (expr === '0' || !/[+\-−×÷*/%^!()a-zA-Z√π]/.test(expr)) {
+      calcPreviewEl.textContent = '';
+      return;
+    }
+    try {
+      const res = evaluateExpression(expr);
+      const fmt = formatNumber(res);
+      if (fmt !== null) {
+        calcPreviewEl.textContent = '= ' + fmt;
+        calcPreviewEl.classList.add('has-result');
+      }
+    } catch {
+      calcPreviewEl.textContent = '';
+    }
+  }
+
+  function appendToken(tok) {
+    if (justEvaluated) {
+      const isOperator = ['+', '−', '×', '÷', '^', '%', '!'].includes(tok);
+      if (!isOperator) expr = '0';
+      justEvaluated = false;
+    }
+
+    const ops = ['+', '−', '×', '÷', '^'];
+    if (expr === '0') {
+      if (tok === '.') expr = '0.';
+      else if (ops.includes(tok) || tok === '%' || tok === '!') expr = '0' + tok;
+      else expr = tok;
+    } else {
+      const last = expr.slice(-1);
+      if (ops.includes(last) && ops.includes(tok)) {
+        expr = expr.slice(0, -1) + tok;
+      } else {
+        expr += tok;
+      }
+    }
+    updateDisplay();
+  }
+
+  function handleAction(action) {
+    if (action === 'clear') {
+      expr = '0';
+      justEvaluated = false;
+      calcPreviewEl.textContent = '';
+      calcPreviewEl.classList.remove('has-result', 'is-error');
+      updateDisplay();
+    } else if (action === 'backspace') {
+      justEvaluated = false;
+      const fns = ['sin(', 'cos(', 'tan(', 'log(', 'ln(', 'abs(', '√(', '1/('];
+      const matchedFn = fns.find(f => expr.endsWith(f));
+      if (matchedFn) {
+        expr = expr.slice(0, -matchedFn.length);
+      } else {
+        expr = expr.slice(0, -1);
+      }
+      if (expr === '') expr = '0';
+      updateDisplay();
+    } else if (action === 'equals') {
+      try {
+        const res = evaluateExpression(expr);
+        const fmt = formatNumber(res);
+        if (fmt === null) throw new Error('Math error');
+        if (expr !== fmt) {
+          history.unshift({ expr, res: fmt, ts: Date.now() });
+          if (history.length > 50) history.pop();
+          storage.set('ucalc_history', history);
+        }
+        expr = fmt;
+        justEvaluated = true;
+        updateDisplay();
+      } catch (err) {
+        calcPreviewEl.textContent = err.message || 'Error';
+        calcPreviewEl.classList.remove('has-result');
+        calcPreviewEl.classList.add('is-error');
+      }
+    }
+  }
+
+  function attachPressFeedback(container, selector) {
+    let activeEl = null;
+    const clear = () => {
+      if (activeEl) {
+        activeEl.classList.remove('pressed');
+        activeEl = null;
+      }
+    };
+    container.addEventListener('pointerdown', (e) => {
+      const target = e.target.closest(selector);
+      if (!target) return;
+      clear();
+      activeEl = target;
+      activeEl.classList.add('pressed');
+    }, { passive: true });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+      container.addEventListener(ev, clear, { passive: true });
+    });
+  }
+
+  attachPressFeedback(keypad, '.key');
+  attachPressFeedback(sciPanel, '.sci-key');
+  attachPressFeedback(document.getElementById('converterGridRoot'), '.tool-tile');
+  document.getElementById('converterGridRoot').addEventListener('scroll', () => {
+    const p = document.querySelector('.tool-tile.pressed');
+    if (p) p.classList.remove('pressed');
+  }, { passive: true });
+
+  keypad.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.val) appendToken(btn.dataset.val);
+    else if (btn.dataset.action) handleAction(btn.dataset.action);
+  });
+
+  sciPanel.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn || !btn.dataset.sci) return;
+    appendToken(btn.dataset.sci);
+  });
+
+  /* History Drawer */
+  const historyDrawer = document.getElementById('historyDrawer');
+  const historyList = document.getElementById('historyList');
+
+  function renderHistory() {
+    if (!history.length) {
+      historyList.innerHTML = '<div class="empty-state">No calculations yet.</div>';
+      return;
+    }
+    historyList.innerHTML = history.map((h, idx) => `
+      <div class="history-item" data-idx="${idx}">
+        <div class="history-expr">${escapeHtml(h.expr)}</div>
+        <div class="history-res">= ${escapeHtml(h.res)}</div>
+      </div>
+    `).join('');
+  }
+
+  btnHistory.addEventListener('click', () => {
+    renderHistory();
+    historyDrawer.classList.add('open');
+  });
+
+  document.getElementById('btnCloseHistory').addEventListener('click', () => {
+    historyDrawer.classList.remove('open');
+  });
+
+  historyDrawer.addEventListener('click', (e) => {
+    if (e.target === historyDrawer) historyDrawer.classList.remove('open');
+    const item = e.target.closest('.history-item');
+    if (item) {
+      const idx = Number(item.dataset.idx);
+      if (history[idx]) {
+        expr = history[idx].res;
+        justEvaluated = false;
+        updateDisplay();
+        historyDrawer.classList.remove('open');
+      }
+    }
+  });
+
+  document.getElementById('btnClearHistory').addEventListener('click', () => {
+    history = [];
+    storage.set('ucalc_history', []);
+    renderHistory();
+  });
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function fmtVal(n, maxDec = 6) {
+    if (!Number.isFinite(n)) return '—';
+    const r = Number(n.toFixed(maxDec));
+    return r.toLocaleString('en-IN', { maximumFractionDigits: maxDec });
+  }
+
+  function fmtRaw(n, maxDec = 6) {
+    if (!Number.isFinite(n)) return '—';
+    return Number(n.toFixed(maxDec)).toString();
+  }
+
+  /* ==================== CONVERTER GRID & ICONS ==================== */
+  const ICONS = {
+    currency: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a3 3 0 0 0-5 0c0 2 5 1.5 5 4a3 3 0 0 1-5 0"/><line x1="12" y1="6" x2="12" y2="18"/></svg>`,
+    length: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H3v12h18V6z"/><path d="M7 6v4M11 6v6M15 6v4M19 6v4"/></svg>`,
+    mass: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12l2 11H4L6 9z"/><path d="M9 9a3 3 0 0 1 6 0"/></svg>`,
+    area: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg>`,
+    time: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>`,
+    volume: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>`,
+    speed: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 17a10 10 0 1 1 17.32 0"/></svg>`,
+    temp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0z"/></svg>`,
+    data: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><circle cx="8" cy="7" r="1"/><circle cx="8" cy="17" r="1"/></svg>`,
+    numeral: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h4v10H6zM15 7l3 10M15 17l3-10"/></svg>`,
+    percent: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>`,
+    discount: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></svg>`,
+    gst: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>`,
+    finance: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg>`,
+    profit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>`,
+    split: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 20c0-2.5 1.8-4.5 4.2-4.8"/></svg>`,
+    fuel: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15"/><path d="M15 11h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/><line x1="7" y1="8" x2="12" y2="8"/></svg>`,
+    bmi: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>`,
+    date: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="11" x2="21" y2="11"/></svg>`,
+    marks: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>`,
+    equation: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c4 0 5-12 8-12s4 12 8 12"/><line x1="3" y1="12" x2="21" y2="12"/></svg>`,
+    stats: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg>`,
+    fraction: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><circle cx="12" cy="6.5" r="2"/><circle cx="12" cy="17.5" r="2"/></svg>`,
+    ratio: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="2"/><circle cx="12" cy="16" r="2"/></svg>`,
+    geometry: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 19 3 19"/></svg>`,
+    power: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>`,
+    pressure: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/><path d="M8 16h8"/></svg>`,
+    sip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
+    unitprice: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+    bmr: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4-2 6-2 9a4 4 0 0 0 8 0c0-3-2-5-2-9"/><path d="M8 14a4 4 0 0 0 8 0"/></svg>`
+  };
+
+  const CATEGORIES = [
+    {
+      name: 'Core Converters',
+      tools: [
+        { id: 'currency', label: 'Currency', icon: 'currency' },
+        { id: 'length', label: 'Length', icon: 'length' },
+        { id: 'mass', label: 'Mass', icon: 'mass' },
+        { id: 'area', label: 'Area', icon: 'area' },
+        { id: 'time', label: 'Time', icon: 'time' },
+        { id: 'volume', label: 'Volume', icon: 'volume' },
+        { id: 'speed', label: 'Speed', icon: 'speed' },
+        { id: 'temp', label: 'Temperature', icon: 'temp' },
+        { id: 'data', label: 'Data', icon: 'data' },
+        { id: 'numeral', label: 'Numeral', icon: 'numeral' },
+        { id: 'power', label: 'Power', icon: 'power' },
+        { id: 'pressure', label: 'Pressure', icon: 'pressure' }
+      ]
+    },
+    {
+      name: 'Finance & Daily Life',
+      tools: [
+        { id: 'percent', label: 'Percentage', icon: 'percent' },
+        { id: 'discount', label: 'Discount', icon: 'discount' },
+        { id: 'gst', label: 'GST (India)', icon: 'gst' },
+        { id: 'finance', label: 'EMI & Interest', icon: 'finance' },
+        { id: 'profit', label: 'Profit & Loss', icon: 'profit' },
+        { id: 'split', label: 'Split Bill', icon: 'split' },
+        { id: 'fuel', label: 'Fuel Cost', icon: 'fuel' },
+        { id: 'sip', label: 'SIP / Returns', icon: 'sip' },
+        { id: 'unitprice', label: 'Unit Price', icon: 'unitprice' }
+      ]
+    },
+    {
+      name: 'Health & Date',
+      tools: [
+        { id: 'bmi', label: 'BMI', icon: 'bmi' },
+        { id: 'date', label: 'Date & Age', icon: 'date' },
+        { id: 'bmr', label: 'Calories / BMR', icon: 'bmr' }
+      ]
+    },
+    {
+      name: 'Maths & School Tools',
+      tools: [
+        { id: 'marks', label: 'Marks & CGPA', icon: 'marks' },
+        { id: 'equation', label: 'Equations', icon: 'equation' },
+        { id: 'stats', label: 'Avg, LCM & HCF', icon: 'stats' },
+        { id: 'fraction', label: 'Fractions', icon: 'fraction' },
+        { id: 'ratio', label: 'Ratio', icon: 'ratio' },
+        { id: 'geometry', label: 'Geometry', icon: 'geometry' }
+      ]
+    }
+  ];
+
+  const gridRoot = document.getElementById('converterGridRoot');
+  const convSearch = document.getElementById('convSearch');
+  const convSearchClear = document.getElementById('convSearchClear');
+
+  function renderConverterGrid(query = '') {
+    const q = query.trim().toLowerCase();
+    const html = CATEGORIES.map(cat => {
+      const catMatch = q && cat.name.toLowerCase().includes(q);
+      const filtered = q ? cat.tools.filter(t => catMatch || t.label.toLowerCase().includes(q)) : cat.tools;
+      if (!filtered.length) return '';
+      return `
+        <div class="cat-label">${cat.name}</div>
+        <div class="tool-grid">
+          ${filtered.map(t => `
+            <button class="tool-tile" data-tool="${t.id}">
+              ${ICONS[t.icon]}
+              <span>${t.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }).join('');
+    gridRoot.innerHTML = html || `<div class="empty-state">No tools match "${escapeHtml(query.trim())}".</div>`;
+  }
+
+  convSearch.addEventListener('input', () => {
+    const val = convSearch.value;
+    convSearchClear.classList.toggle('show', val.length > 0);
+    renderConverterGrid(val);
+  });
+
+  convSearchClear.addEventListener('click', () => {
+    convSearch.value = '';
+    convSearchClear.classList.remove('show');
+    renderConverterGrid('');
+    convSearch.focus();
+  });
+
+  renderConverterGrid();
+
+  const toolTitle = document.getElementById('toolTitle');
+  const toolBody = document.getElementById('toolBody');
+
+  gridRoot.addEventListener('click', (e) => {
+    const tile = e.target.closest('.tool-tile');
+    if (!tile) return;
+    openTool(tile.dataset.tool);
+  });
+
+  document.getElementById('btnToolBack').addEventListener('click', () => {
+    toolScreen.classList.remove('open');
+  });
+
+  function openTool(id) {
+    const meta = CATEGORIES.flatMap(c => c.tools).find(t => t.id === id);
+    toolTitle.textContent = meta ? meta.label : 'Tool';
+    toolBody.innerHTML = '';
+    toolScreen.classList.add('open');
+    toolBody.scrollTop = 0;
+    const renderer = TOOL_RENDERERS[id];
+    if (renderer) renderer(toolBody);
+  }
+
+  /* ==================== HELPER: STANDARD UNIT CONVERTER ==================== */
+  function buildUnitConverter(container, units, defaultFrom, defaultTo, note = '') {
+    const keys = Object.keys(units);
+    container.innerHTML = `
+      <div class="card">
+        <div class="row-2">
+          <div>
+            <label class="field-label">From</label>
+            <select class="select-box" id="uFrom">${keys.map(k => `<option value="${k}" ${k===defaultFrom?'selected':''}>${units[k].name}</option>`).join('')}</select>
+          </div>
+          <div>
+            <label class="field-label">To</label>
+            <select class="select-box" id="uTo">${keys.map(k => `<option value="${k}" ${k===defaultTo?'selected':''}>${units[k].name}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Value</label>
+          <input class="input-box" id="uVal" type="number" step="any" value="1" inputmode="decimal" />
+        </div>
+        <div class="swap-row">
+          <button class="swap-btn" id="uSwap" title="Swap units" aria-label="Swap units">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="result-hero">
+        <div class="result-sub" id="uSub">Result</div>
+        <div class="result-main" id="uRes">1</div>
+      </div>
+      ${note ? `<div style="font-size:12px;color:var(--muted);padding:0 4px;">${note}</div>` : ''}
+    `;
+
+    const fSel = container.querySelector('#uFrom');
+    const tSel = container.querySelector('#uTo');
+    const vInp = container.querySelector('#uVal');
+    const resEl = container.querySelector('#uRes');
+    const subEl = container.querySelector('#uSub');
+
+    function calc() {
+      const val = parseFloat(vInp.value);
+      if (Number.isNaN(val)) {
+        resEl.textContent = 'Enter a valid number';
+        subEl.textContent = 'Result';
+        return;
+      }
+      const base = val * units[fSel.value].factor;
+      const out = base / units[tSel.value].factor;
+      subEl.textContent = `${val} ${units[fSel.value].short} =`;
+      resEl.textContent = `${fmtRaw(out, 8)} ${units[tSel.value].short}`;
+    }
+
+    container.querySelector('#uSwap').addEventListener('click', () => {
+      const tmp = fSel.value;
+      fSel.value = tSel.value;
+      tSel.value = tmp;
+      calc();
+    });
+    [fSel, tSel, vInp].forEach(el => el.addEventListener('input', calc));
+    calc();
+  }
+
+  /* ==================== ALL 25 TOOL RENDERERS ==================== */
+  const DEFAULT_RATES = {
+    USD: 1,
+    INR: 84.50,
+    EUR: 0.92,
+    GBP: 0.79,
+    AED: 3.6725,
+    JPY: 154.20,
+    CAD: 1.40,
+    AUD: 1.54,
+    SGD: 1.34,
+    CNY: 7.24
+  };
+
+  const TOOL_RENDERERS = {
+    /* 1. CURRENCY */
+    currency(c) {
+      let rates = storage.get('ucalc_fx_rates', { ...DEFAULT_RATES });
+      const codes = Object.keys(rates);
+      c.innerHTML = `
+        <div class="card">
+          <div class="row-2">
+            <div>
+              <label class="field-label">From</label>
+              <select class="select-box" id="fxFrom">${codes.map(k => `<option value="${k}" ${k==='USD'?'selected':''}>${k}</option>`).join('')}</select>
+            </div>
+            <div>
+              <label class="field-label">To</label>
+              <select class="select-box" id="fxTo">${codes.map(k => `<option value="${k}" ${k==='INR'?'selected':''}>${k}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Amount</label>
+            <input class="input-box" id="fxAmt" type="number" step="any" value="100" inputmode="decimal" />
+          </div>
+          <div class="swap-row">
+            <button class="swap-btn" id="fxSwap" aria-label="Swap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub" id="fxRateInfo">Offline Rate</div>
+          <div class="result-main" id="fxOut">—</div>
+        </div>
+        <button class="action-btn secondary" id="fxToggleEdit">Edit Offline Exchange Rates</button>
+        <div class="card" id="fxEditBox" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="field-label" style="margin:0;">Rates relative to 1 USD</span>
+            <button class="text-btn" id="fxReset">Reset Defaults</button>
+          </div>
+          <div id="fxRateInputs"></div>
+          <button class="action-btn" id="fxSave">Save Rates</button>
+        </div>
+      `;
+
+      const fSel = c.querySelector('#fxFrom');
+      const tSel = c.querySelector('#fxTo');
+      const amtInp = c.querySelector('#fxAmt');
+      const outEl = c.querySelector('#fxOut');
+      const infoEl = c.querySelector('#fxRateInfo');
+      const editBox = c.querySelector('#fxEditBox');
+      const rateInputs = c.querySelector('#fxRateInputs');
+
+      function calc() {
+        const amt = parseFloat(amtInp.value);
+        if (Number.isNaN(amt)) { outEl.textContent = 'Enter amount'; return; }
+        const rFrom = rates[fSel.value];
+        const rTo = rates[tSel.value];
+        const converted = (amt / rFrom) * rTo;
+        const unitRate = rTo / rFrom;
+        infoEl.textContent = `1 ${fSel.value} = ${fmtRaw(unitRate, 4)} ${tSel.value} (Offline)`;
+        outEl.textContent = `${fmtVal(converted, 2)} ${tSel.value}`;
+      }
+
+      function renderRateInputs() {
+        rateInputs.innerHTML = Object.keys(rates).filter(k => k !== 'USD').map(k => `
+          <div class="rate-row">
+            <span style="font-weight:600;font-size:14px;">1 USD → ${k}</span>
+            <input class="input-box" style="width:130px;padding:7px 10px;text-align:right;" type="number" step="any" data-code="${k}" value="${rates[k]}" />
+          </div>
+        `).join('');
+      }
+
+      c.querySelector('#fxSwap').addEventListener('click', () => {
+        const tmp = fSel.value; fSel.value = tSel.value; tSel.value = tmp; calc();
+      });
+      c.querySelector('#fxToggleEdit').addEventListener('click', () => {
+        const show = editBox.style.display === 'none';
+        editBox.style.display = show ? 'flex' : 'none';
+        if (show) renderRateInputs();
+      });
+      c.querySelector('#fxSave').addEventListener('click', () => {
+        rateInputs.querySelectorAll('input').forEach(inp => {
+          const v = parseFloat(inp.value);
+          if (v > 0) rates[inp.dataset.code] = v;
+        });
+        storage.set('ucalc_fx_rates', rates);
+        editBox.style.display = 'none';
+        calc();
+      });
+      c.querySelector('#fxReset').addEventListener('click', () => {
+        rates = { ...DEFAULT_RATES };
+        storage.set('ucalc_fx_rates', rates);
+        renderRateInputs();
+        calc();
+      });
+
+      [fSel, tSel, amtInp].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 2. LENGTH */
+    length(c) {
+      buildUnitConverter(c, {
+        mm: { name: 'Millimeter (mm)', short: 'mm', factor: 0.001 },
+        cm: { name: 'Centimeter (cm)', short: 'cm', factor: 0.01 },
+        m: { name: 'Meter (m)', short: 'm', factor: 1 },
+        km: { name: 'Kilometer (km)', short: 'km', factor: 1000 },
+        in: { name: 'Inch (in)', short: 'in', factor: 0.0254 },
+        ft: { name: 'Foot (ft)', short: 'ft', factor: 0.3048 },
+        yd: { name: 'Yard (yd)', short: 'yd', factor: 0.9144 },
+        mi: { name: 'Mile (mi)', short: 'mi', factor: 1609.344 }
+      }, 'm', 'ft');
+    },
+
+    /* 3. MASS */
+    mass(c) {
+      buildUnitConverter(c, {
+        mg: { name: 'Milligram (mg)', short: 'mg', factor: 1e-6 },
+        g: { name: 'Gram (g)', short: 'g', factor: 0.001 },
+        kg: { name: 'Kilogram (kg)', short: 'kg', factor: 1 },
+        t: { name: 'Metric Tonne (t)', short: 't', factor: 1000 },
+        oz: { name: 'Ounce (oz)', short: 'oz', factor: 0.028349523125 },
+        lb: { name: 'Pound (lb)', short: 'lb', factor: 0.45359237 }
+      }, 'kg', 'lb');
+    },
+
+    /* 4. AREA */
+    area(c) {
+      buildUnitConverter(c, {
+        sqmm: { name: 'Sq Millimeter (mm²)', short: 'mm²', factor: 1e-6 },
+        sqcm: { name: 'Sq Centimeter (cm²)', short: 'cm²', factor: 1e-4 },
+        sqm: { name: 'Sq Meter (m²)', short: 'm²', factor: 1 },
+        sqkm: { name: 'Sq Kilometer (km²)', short: 'km²', factor: 1e6 },
+        sqft: { name: 'Sq Foot (ft²)', short: 'ft²', factor: 0.09290304 },
+        acre: { name: 'Acre', short: 'acre', factor: 4046.8564224 },
+        ha: { name: 'Hectare (ha)', short: 'ha', factor: 10000 },
+        bigha: { name: 'Bigha (Standard)', short: 'bigha', factor: 2529.285264 }
+      }, 'sqft', 'sqm', 'Note: 1 Standard Bigha = 27,225 sq ft (2,529.29 sq m).');
+    },
+
+    /* 5. TIME + DURATION */
+    time(c) {
+      c.innerHTML = `
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-mode="unit">Unit Converter</button>
+          <button class="pill-tab" data-mode="dur">Time Duration</button>
+        </div>
+        <div id="timeBody"></div>
+      `;
+      const body = c.querySelector('#timeBody');
+      const tabs = c.querySelectorAll('.pill-tab');
+
+      function showUnit() {
+        buildUnitConverter(body, {
+          s: { name: 'Second (s)', short: 's', factor: 1 },
+          min: { name: 'Minute (min)', short: 'min', factor: 60 },
+          hr: { name: 'Hour (hr)', short: 'hr', factor: 3600 },
+          day: { name: 'Day', short: 'days', factor: 86400 },
+          wk: { name: 'Week', short: 'wks', factor: 604800 },
+          mo: { name: 'Month (30.44d)', short: 'mos', factor: 2629746 },
+          yr: { name: 'Year (365.25d)', short: 'yrs', factor: 31557600 }
+        }, 'hr', 'min');
+      }
+
+      function showDur() {
+        body.innerHTML = `
+          <div class="card">
+            <div class="row-2">
+              <div><label class="field-label">Start Time</label><input class="input-box" id="tStart" type="time" step="1" value="09:30:00" /></div>
+              <div><label class="field-label">End Time</label><input class="input-box" id="tEnd" type="time" step="1" value="17:45:30" /></div>
+            </div>
+          </div>
+          <div class="result-hero">
+            <div class="result-sub">Duration Difference</div>
+            <div class="result-main" id="tDurOut">—</div>
+          </div>
+          <div class="stat-grid" id="tDurStats"></div>
+        `;
+        const sInp = body.querySelector('#tStart');
+        const eInp = body.querySelector('#tEnd');
+        const out = body.querySelector('#tDurOut');
+        const stats = body.querySelector('#tDurStats');
+        function calcDur() {
+          const [sh, sm, ss = 0] = (sInp.value || '00:00:00').split(':').map(Number);
+          const [eh, em, es = 0] = (eInp.value || '00:00:00').split(':').map(Number);
+          let diff = (eh * 3600 + em * 60 + es) - (sh * 3600 + sm * 60 + ss);
+          if (diff < 0) diff += 86400; // overnight
+          const h = Math.floor(diff / 3600);
+          const m = Math.floor((diff % 3600) / 60);
+          const s = diff % 60;
+          out.textContent = `${h}h ${m}m ${s}s`;
+          stats.innerHTML = `
+            <div class="stat-box"><div class="k">Total Minutes</div><div class="v">${fmtRaw(diff / 60, 2)}</div></div>
+            <div class="stat-box"><div class="k">Total Seconds</div><div class="v">${diff.toLocaleString()}</div></div>
+          `;
+        }
+        [sInp, eInp].forEach(el => el.addEventListener('input', calcDur));
+        calcDur();
+      }
+
+      tabs.forEach(t => t.addEventListener('click', () => {
+        tabs.forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        if (t.dataset.mode === 'unit') showUnit(); else showDur();
+      }));
+      showUnit();
+    },
+
+    /* 6. VOLUME */
+    volume(c) {
+      buildUnitConverter(c, {
+        ml: { name: 'Milliliter (ml)', short: 'ml', factor: 0.001 },
+        l: { name: 'Liter (L)', short: 'L', factor: 1 },
+        cm3: { name: 'Cubic cm (cm³)', short: 'cm³', factor: 0.001 },
+        m3: { name: 'Cubic meter (m³)', short: 'm³', factor: 1000 },
+        gal: { name: 'Gallon (US)', short: 'gal', factor: 3.785411784 },
+        pt: { name: 'Pint (US)', short: 'pt', factor: 0.473176473 },
+        cup: { name: 'Cup (US)', short: 'cup', factor: 0.2365882365 }
+      }, 'l', 'ml');
+    },
+
+    /* 7. SPEED */
+    speed(c) {
+      buildUnitConverter(c, {
+        ms: { name: 'Meters / sec (m/s)', short: 'm/s', factor: 1 },
+        kmh: { name: 'Kilometers / hr (km/h)', short: 'km/h', factor: 1 / 3.6 },
+        mph: { name: 'Miles / hr (mph)', short: 'mph', factor: 0.44704 },
+        kn: { name: 'Knots (kn)', short: 'kn', factor: 0.514444 }
+      }, 'kmh', 'mph');
+    },
+
+    /* 8. TEMPERATURE */
+    temp(c) {
+      c.innerHTML = `
+        <div class="card">
+          <div class="row-2">
+            <div>
+              <label class="field-label">From</label>
+              <select class="select-box" id="tmpF">
+                <option value="C" selected>Celsius (°C)</option>
+                <option value="F">Fahrenheit (°F)</option>
+                <option value="K">Kelvin (K)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">To</label>
+              <select class="select-box" id="tmpT">
+                <option value="C">Celsius (°C)</option>
+                <option value="F" selected>Fahrenheit (°F)</option>
+                <option value="K">Kelvin (K)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Temperature</label>
+            <input class="input-box" id="tmpV" type="number" step="any" value="25" inputmode="decimal" />
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub">Converted</div>
+          <div class="result-main" id="tmpOut">77 °F</div>
+        </div>
+        <div class="stat-grid" id="tmpAll"></div>
+      `;
+      const f = c.querySelector('#tmpF'), t = c.querySelector('#tmpT'), v = c.querySelector('#tmpV');
+      const out = c.querySelector('#tmpOut'), all = c.querySelector('#tmpAll');
+
+      function calc() {
+        const val = parseFloat(v.value);
+        if (Number.isNaN(val)) { out.textContent = 'Enter a number'; return; }
+        let celsius = val;
+        if (f.value === 'F') celsius = (val - 32) * 5 / 9;
+        else if (f.value === 'K') celsius = val - 273.15;
+
+        const fh = celsius * 9 / 5 + 32;
+        const kv = celsius + 273.15;
+        const res = t.value === 'C' ? celsius : t.value === 'F' ? fh : kv;
+        const unit = t.value === 'K' ? 'K' : '°' + t.value;
+        out.textContent = `${fmtRaw(res, 4)} ${unit}`;
+        all.innerHTML = `
+          <div class="stat-box"><div class="k">Celsius</div><div class="v">${fmtRaw(celsius, 2)} °C</div></div>
+          <div class="stat-box"><div class="k">Fahrenheit</div><div class="v">${fmtRaw(fh, 2)} °F</div></div>
+          <div class="stat-box"><div class="k">Kelvin</div><div class="v">${fmtRaw(kv, 2)} K</div></div>
+        `;
+      }
+      [f, t, v].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 9. DATA (1024 BASE) */
+    data(c) {
+      buildUnitConverter(c, {
+        bit: { name: 'Bit (b)', short: 'b', factor: 1 / 8 },
+        B: { name: 'Byte (B)', short: 'B', factor: 1 },
+        KB: { name: 'Kilobyte (KB)', short: 'KB', factor: 1024 },
+        MB: { name: 'Megabyte (MB)', short: 'MB', factor: 1024 ** 2 },
+        GB: { name: 'Gigabyte (GB)', short: 'GB', factor: 1024 ** 3 },
+        TB: { name: 'Terabyte (TB)', short: 'TB', factor: 1024 ** 4 }
+      }, 'GB', 'MB', 'Calculated using binary 1024 base.');
+    },
+
+    /* 10. NUMERAL SYSTEM */
+    numeral(c) {
+      c.innerHTML = `
+        <div class="card">
+          <div>
+            <label class="field-label">Input Base</label>
+            <select class="select-box" id="numBase">
+              <option value="10" selected>Decimal (Base 10)</option>
+              <option value="2">Binary (Base 2)</option>
+              <option value="8">Octal (Base 8)</option>
+              <option value="16">Hexadecimal (Base 16)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Number</label>
+            <input class="input-box" id="numInp" type="text" value="255" autocomplete="off" spellcheck="false" />
+          </div>
+        </div>
+        <div id="numErr"></div>
+        <div class="stat-grid" id="numOut"></div>
+      `;
+      const baseSel = c.querySelector('#numBase');
+      const inp = c.querySelector('#numInp');
+      const err = c.querySelector('#numErr');
+      const out = c.querySelector('#numOut');
+
+      const validators = {
+        2: /^[01]+$/,
+        8: /^[0-7]+$/,
+        10: /^[0-9]+$/,
+        16: /^[0-9a-fA-F]+$/
+      };
+
+      function calc() {
+        const raw = inp.value.trim();
+        const base = Number(baseSel.value);
+        err.innerHTML = '';
+        if (!raw) { out.innerHTML = ''; return; }
+        if (!validators[base].test(raw)) {
+          err.innerHTML = `<div class="error-banner">Invalid digits for Base ${base}.</div>`;
+          out.innerHTML = '';
+          return;
+        }
+        const dec = parseInt(raw, base);
+        if (!Number.isSafeInteger(dec)) {
+          err.innerHTML = `<div class="error-banner">Number too large for safe integer conversion.</div>`;
+          return;
+        }
+        out.innerHTML = `
+          <div class="stat-box"><div class="k">Decimal (10)</div><div class="v">${dec.toString(10)}</div></div>
+          <div class="stat-box"><div class="k">Binary (2)</div><div class="v">${dec.toString(2)}</div></div>
+          <div class="stat-box"><div class="k">Octal (8)</div><div class="v">${dec.toString(8)}</div></div>
+          <div class="stat-box"><div class="k">Hex (16)</div><div class="v">${dec.toString(16).toUpperCase()}</div></div>
+        `;
+      }
+      [baseSel, inp].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 11. PERCENTAGE */
+    percent(c) {
+      c.innerHTML = `
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-m="of">X% of Y</button>
+          <button class="pill-tab" data-m="what">X is ?% of Y</button>
+          <button class="pill-tab" data-m="chg">% Change</button>
+        </div>
+        <div class="card">
+          <div class="row-2">
+            <div><label class="field-label" id="pLblA">Percentage (X%)</label><input class="input-box" id="pA" type="number" step="any" value="15" /></div>
+            <div><label class="field-label" id="pLblB">Value (Y)</label><input class="input-box" id="pB" type="number" step="any" value="200" /></div>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub" id="pSub">Result</div>
+          <div class="result-main" id="pOut">30</div>
+        </div>
+      `;
+      let mode = 'of';
+      const tabs = c.querySelectorAll('.pill-tab');
+      const lblA = c.querySelector('#pLblA'), lblB = c.querySelector('#pLblB');
+      const pA = c.querySelector('#pA'), pB = c.querySelector('#pB');
+      const sub = c.querySelector('#pSub'), out = c.querySelector('#pOut');
+
+      function calc() {
+        const a = parseFloat(pA.value), b = parseFloat(pB.value);
+        if (Number.isNaN(a) || Number.isNaN(b)) { out.textContent = '—'; return; }
+        if (mode === 'of') {
+          sub.textContent = `${a}% of ${b}`;
+          out.textContent = fmtVal((a / 100) * b, 4);
+        } else if (mode === 'what') {
+          if (b === 0) { out.textContent = 'Cannot divide by 0'; return; }
+          sub.textContent = `${a} is what % of ${b}`;
+          out.textContent = fmtRaw((a / b) * 100, 4) + '%';
+        } else {
+          if (a === 0) { out.textContent = 'Initial value cannot be 0'; return; }
+          const diff = ((b - a) / Math.abs(a)) * 100;
+          sub.textContent = diff >= 0 ? 'Percentage Increase' : 'Percentage Decrease';
+          out.textContent = (diff >= 0 ? '+' : '') + fmtRaw(diff, 4) + '%';
+        }
+      }
+
+      tabs.forEach(t => t.addEventListener('click', () => {
+        tabs.forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        mode = t.dataset.m;
+        if (mode === 'of') { lblA.textContent = 'Percentage (X%)'; lblB.textContent = 'Value (Y)'; }
+        else if (mode === 'what') { lblA.textContent = 'Part (X)'; lblB.textContent = 'Total (Y)'; }
+        else { lblA.textContent = 'Initial Value'; lblB.textContent = 'New Value'; }
+        calc();
+      }));
+      [pA, pB].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 12. DISCOUNT */
+    discount(c) {
+      c.innerHTML = `
+        <div class="card">
+          <div><label class="field-label">Original Price</label><input class="input-box" id="dPrice" type="number" step="any" value="1999" /></div>
+          <div class="row-2">
+            <div><label class="field-label">Discount (%)</label><input class="input-box" id="dDisc" type="number" step="any" value="25" /></div>
+            <div><label class="field-label">Tax (%)</label><input class="input-box" id="dTax" type="number" step="any" value="0" /></div>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub">Final Price</div>
+          <div class="result-main" id="dFinal">—</div>
+        </div>
+        <div class="stat-grid" id="dStats"></div>
+      `;
+      const p = c.querySelector('#dPrice'), d = c.querySelector('#dDisc'), t = c.querySelector('#dTax');
+      const fin = c.querySelector('#dFinal'), st = c.querySelector('#dStats');
+      function calc() {
+        const price = parseFloat(p.value) || 0;
+        const disc = parseFloat(d.value) || 0;
+        const tax = parseFloat(t.value) || 0;
+        const saved = price * (disc / 100);
+        const afterDisc = price - saved;
+        const taxAmt = afterDisc * (tax / 100);
+        const total = afterDisc + taxAmt;
+        fin.textContent = fmtVal(total, 2);
+        st.innerHTML = `
+          <div class="stat-box"><div class="k">You Save</div><div class="v" style="color:var(--success);">${fmtVal(saved, 2)}</div></div>
+          <div class="stat-box"><div class="k">Tax Amount</div><div class="v">${fmtVal(taxAmt, 2)}</div></div>
+        `;
+      }
+      [p, d, t].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 13. GST (INDIA) — TALLY STYLE */
+    gst(c) {
+      let supply = 'intra'; // 'intra' | 'inter'
+      let mode = 'excl';    // 'excl' | 'incl'
+      let rate = 18;
+      let roundOff = false;
+
+      const copySvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+      const checkSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+      c.innerHTML = `
+        <div class="pill-tabs" id="gSupplyTabs">
+          <button class="pill-tab active" data-s="intra">Intra-State (CGST+SGST)</button>
+          <button class="pill-tab" data-s="inter">Inter-State (IGST)</button>
+        </div>
+
+        <div class="pill-tabs" id="gModeTabs">
+          <button class="pill-tab active" data-m="excl">GST Exclusive (+ Tax)</button>
+          <button class="pill-tab" data-m="incl">GST Inclusive (− Tax)</button>
+        </div>
+
+        <div class="card">
+          <div>
+            <label class="field-label" id="gAmtLbl">Taxable Amount (₹)</label>
+            <input class="input-box" id="gAmt" type="number" step="any" value="1000" inputmode="decimal" />
+          </div>
+          <div>
+            <label class="field-label">GST Slab</label>
+            <div class="preset-row" id="gSlabs">
+              ${[0, 5, 12, 18, 28].map(r => `<button class="preset-btn ${r===18?'active':''}" data-r="${r}">${r}%</button>`).join('')}
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="field-label">Custom GST (%)</label>
+              <input class="input-box" id="gCustom" type="number" step="any" min="0" value="18" inputmode="decimal" />
+            </div>
+            <div>
+              <label class="field-label">Cess (%) <span style="font-weight:400;">(Optional)</span></label>
+              <input class="input-box" id="gCess" type="number" step="any" min="0" value="0" inputmode="decimal" />
+            </div>
+          </div>
+        </div>
+
+        <div class="tally-card">
+          <div class="tally-head">
+            <span class="result-sub" style="margin:0;">Tally Tax Summary</span>
+            <button class="copy-chip" id="gCopySummary">${copySvg}<span>Copy Summary</span></button>
+          </div>
+
+          <div id="gLedgerRows"></div>
+
+          <div class="tally-row" style="border-bottom:none;padding-top:9px;">
+            <span class="lbl">Round Off (nearest ₹1)</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="val" id="gRoundVal" style="font-size:12px;color:var(--muted);">Off</span>
+              <button class="switch-btn" id="gRoundToggle" role="switch" aria-checked="false" aria-label="Round off to nearest rupee"></button>
+            </div>
+          </div>
+
+          <div class="tally-total">
+            <div>
+              <div class="lbl">Final Total</div>
+              <button class="copy-chip" id="gCopyTotal" style="margin-top:6px;">${copySvg}<span>Copy Total</span></button>
+            </div>
+            <div class="val" id="gFinalTotal">₹1,180.00</div>
+          </div>
+        </div>
+      `;
+
+      const amtInp = c.querySelector('#gAmt');
+      const amtLbl = c.querySelector('#gAmtLbl');
+      const customInp = c.querySelector('#gCustom');
+      const cessInp = c.querySelector('#gCess');
+      const ledgerRows = c.querySelector('#gLedgerRows');
+      const roundBtn = c.querySelector('#gRoundToggle');
+      const roundValEl = c.querySelector('#gRoundVal');
+      const finalEl = c.querySelector('#gFinalTotal');
+      const copyTotalBtn = c.querySelector('#gCopyTotal');
+      const copySummaryBtn = c.querySelector('#gCopySummary');
+
+      let lastFinalRaw = '1180.00';
+      let lastSummaryText = '';
+
+      function copyText(text, btn, defaultLabel) {
+        const done = () => {
+          btn.classList.add('copied');
+          btn.innerHTML = `${checkSvg}<span>Copied</span>`;
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = `${copySvg}<span>${defaultLabel}</span>`;
+          }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          cb();
+        } catch { /* ignore */ }
+      }
+
+      const money = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      function calc() {
+        const amt = Math.max(0, parseFloat(amtInp.value) || 0);
+        const gstRate = Math.max(0, parseFloat(customInp.value) || 0);
+        const cessRate = Math.max(0, parseFloat(cessInp.value) || 0);
+        rate = gstRate;
+
+        amtLbl.textContent = mode === 'excl' ? 'Taxable Value (₹)' : 'Gross Total Amount (₹)';
+
+        let taxable, gstAmt, cessAmt, rawTotal;
+        if (mode === 'excl') {
+          taxable = amt;
+          gstAmt = taxable * (gstRate / 100);
+          cessAmt = taxable * (cessRate / 100);
+          rawTotal = taxable + gstAmt + cessAmt;
+        } else {
+          const divisor = 1 + (gstRate + cessRate) / 100;
+          taxable = divisor > 0 ? amt / divisor : amt;
+          gstAmt = taxable * (gstRate / 100);
+          cessAmt = taxable * (cessRate / 100);
+          rawTotal = amt;
+        }
+
+        const finalTotal = roundOff ? Math.round(rawTotal) : rawTotal;
+        const roundDiff = finalTotal - rawTotal;
+
+        let rowsHtml = `
+          <div class="tally-row">
+            <span class="lbl">Taxable Value</span>
+            <span class="val">₹${money(taxable)}</span>
+          </div>
+        `;
+
+        const summaryLines = [
+          `GST Summary (${supply === 'intra' ? 'Intra-State' : 'Inter-State'}, ${mode === 'excl' ? 'Exclusive' : 'Inclusive'})`,
+          `Taxable Value: ₹${money(taxable)}`
+        ];
+
+        if (supply === 'intra') {
+          const halfRate = fmtRaw(gstRate / 2, 2);
+          const halfAmt = gstAmt / 2;
+          rowsHtml += `
+            <div class="tally-row">
+              <span class="lbl">CGST @ ${halfRate}%</span>
+              <span class="val" style="color:var(--cyan);">₹${money(halfAmt)}</span>
+            </div>
+            <div class="tally-row">
+              <span class="lbl">SGST @ ${halfRate}%</span>
+              <span class="val" style="color:var(--cyan);">₹${money(halfAmt)}</span>
+            </div>
+          `;
+          summaryLines.push(`CGST (${halfRate}%): ₹${money(halfAmt)}`);
+          summaryLines.push(`SGST (${halfRate}%): ₹${money(halfAmt)}`);
+        } else {
+          const fullRate = fmtRaw(gstRate, 2);
+          rowsHtml += `
+            <div class="tally-row">
+              <span class="lbl">IGST @ ${fullRate}%</span>
+              <span class="val" style="color:var(--cyan);">₹${money(gstAmt)}</span>
+            </div>
+          `;
+          summaryLines.push(`IGST (${fullRate}%): ₹${money(gstAmt)}`);
+        }
+
+        rowsHtml += `
+          <div class="tally-row">
+            <span class="lbl">Cess @ ${fmtRaw(cessRate, 2)}%</span>
+            <span class="val">₹${money(cessAmt)}</span>
+          </div>
+        `;
+        if (cessRate > 0) summaryLines.push(`Cess (${fmtRaw(cessRate, 2)}%): ₹${money(cessAmt)}`);
+
+        ledgerRows.innerHTML = rowsHtml;
+
+        if (roundOff) {
+          const sign = roundDiff >= 0 ? '+' : '−';
+          roundValEl.textContent = `${sign}₹${money(Math.abs(roundDiff))}`;
+          roundValEl.style.color = 'var(--text)';
+          summaryLines.push(`Round Off: ${sign}₹${money(Math.abs(roundDiff))}`);
+        } else {
+          roundValEl.textContent = 'Off';
+          roundValEl.style.color = 'var(--muted)';
+        }
+
+        finalEl.textContent = `₹${money(finalTotal)}`;
+        lastFinalRaw = finalTotal.toFixed(2);
+        summaryLines.push(`Final Total: ₹${money(finalTotal)}`);
+        lastSummaryText = summaryLines.join('\n');
+      }
+
+      c.querySelectorAll('#gSupplyTabs .pill-tab').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('#gSupplyTabs .pill-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        supply = b.dataset.s;
+        calc();
+      }));
+
+      c.querySelectorAll('#gModeTabs .pill-tab').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('#gModeTabs .pill-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        mode = b.dataset.m;
+        calc();
+      }));
+
+      c.querySelectorAll('#gSlabs .preset-btn').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('#gSlabs .preset-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        customInp.value = b.dataset.r;
+        calc();
+      }));
+
+      customInp.addEventListener('input', () => {
+        const v = parseFloat(customInp.value);
+        c.querySelectorAll('#gSlabs .preset-btn').forEach(x => {
+          x.classList.toggle('active', Number(x.dataset.r) === v);
+        });
+        calc();
+      });
+
+      roundBtn.addEventListener('click', () => {
+        roundOff = !roundOff;
+        roundBtn.classList.toggle('on', roundOff);
+        roundBtn.setAttribute('aria-checked', roundOff);
+        calc();
+      });
+
+      copyTotalBtn.addEventListener('click', () => copyText(lastFinalRaw, copyTotalBtn, 'Copy Total'));
+      copySummaryBtn.addEventListener('click', () => copyText(lastSummaryText, copySummaryBtn, 'Copy Summary'));
+
+      [amtInp, cessInp].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 14. FINANCE (EMI, SI, CI) */
+    finance(c) {
+      let mode = 'emi';
+      c.innerHTML = `
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-m="emi">Loan EMI</button>
+          <button class="pill-tab" data-m="si">Simple Int.</button>
+          <button class="pill-tab" data-m="ci">Compound Int.</button>
+        </div>
+        <div class="card">
+          <div><label class="field-label">Principal Amount</label><input class="input-box" id="fP" type="number" step="any" value="500000" /></div>
+          <div class="row-2">
+            <div><label class="field-label">Annual Rate (%)</label><input class="input-box" id="fR" type="number" step="any" value="8.5" /></div>
+            <div><label class="field-label">Tenure (Years)</label><input class="input-box" id="fT" type="number" step="any" value="5" /></div>
+          </div>
+          <div id="fFreqWrap" style="display:none;">
+            <label class="field-label">Compounding Frequency</label>
+            <select class="select-box" id="fN">
+              <option value="1">Annually (1/yr)</option>
+              <option value="2">Half-Yearly (2/yr)</option>
+              <option value="4" selected>Quarterly (4/yr)</option>
+              <option value="12">Monthly (12/yr)</option>
+            </select>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub" id="fSub">Monthly EMI</div>
+          <div class="result-main" id="fMain">—</div>
+        </div>
+        <div class="stat-grid" id="fStats"></div>
+      `;
+      const pI = c.querySelector('#fP'), rI = c.querySelector('#fR'), tI = c.querySelector('#fT'), nI = c.querySelector('#fN');
+      const fWrap = c.querySelector('#fFreqWrap'), sub = c.querySelector('#fSub'), main = c.querySelector('#fMain'), st = c.querySelector('#fStats');
+
+      function calc() {
+        const P = parseFloat(pI.value) || 0;
+        const R = parseFloat(rI.value) || 0;
+        const T = parseFloat(tI.value) || 0;
+        if (P <= 0 || T <= 0) { main.textContent = '—'; st.innerHTML = ''; return; }
+
+        if (mode === 'emi') {
+          const months = T * 12;
+          const r = R / 12 / 100;
+          const emi = r === 0 ? P / months : (P * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+          const totalPay = emi * months;
+          const totalInt = totalPay - P;
+          sub.textContent = 'Monthly EMI';
+          main.textContent = fmtVal(emi, 2);
+          st.innerHTML = `
+            <div class="stat-box"><div class="k">Total Interest</div><div class="v">${fmtVal(totalInt, 2)}</div></div>
+            <div class="stat-box"><div class="k">Total Payable</div><div class="v">${fmtVal(totalPay, 2)}</div></div>
+          `;
+        } else if (mode === 'si') {
+          const si = (P * R * T) / 100;
+          const tot = P + si;
+          sub.textContent = 'Simple Interest';
+          main.textContent = fmtVal(si, 2);
+          st.innerHTML = `
+            <div class="stat-box"><div class="k">Principal</div><div class="v">${fmtVal(P, 2)}</div></div>
+            <div class="stat-box"><div class="k">Total Maturity</div><div class="v">${fmtVal(tot, 2)}</div></div>
+          `;
+        } else {
+          const n = Number(nI.value);
+          const tot = P * Math.pow(1 + (R / 100) / n, n * T);
+          const ci = tot - P;
+          sub.textContent = 'Compound Interest';
+          main.textContent = fmtVal(ci, 2);
+          st.innerHTML = `
+            <div class="stat-box"><div class="k">Principal</div><div class="v">${fmtVal(P, 2)}</div></div>
+            <div class="stat-box"><div class="k">Total Maturity</div><div class="v">${fmtVal(tot, 2)}</div></div>
+          `;
+        }
+      }
+
+      c.querySelectorAll('.pill-tab').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('.pill-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        mode = b.dataset.m;
+        fWrap.style.display = mode === 'ci' ? 'block' : 'none';
+        calc();
+      }));
+      [pI, rI, tI, nI].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 15. PROFIT & LOSS */
+    profit(c) {
+      c.innerHTML = `
+        <div class="card">
+          <div class="row-2">
+            <div><label class="field-label">Cost Price (CP)</label><input class="input-box" id="plCp" type="number" step="any" value="800" /></div>
+            <div><label class="field-label">Selling Price (SP)</label><input class="input-box" id="plSp" type="number" step="any" value="1000" /></div>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub" id="plSub">Profit</div>
+          <div class="result-main" id="plMain">—</div>
+        </div>
+        <div class="stat-grid" id="plStats"></div>
+      `;
+      const cpI = c.querySelector('#plCp'), spI = c.querySelector('#plSp');
+      const sub = c.querySelector('#plSub'), main = c.querySelector('#plMain'), st = c.querySelector('#plStats');
+      function calc() {
+        const cp = parseFloat(cpI.value) || 0, sp = parseFloat(spI.value) || 0;
+        const diff = sp - cp;
+        const pct = cp !== 0 ? (Math.abs(diff) / cp) * 100 : 0;
+        const isProfit = diff >= 0;
+        sub.textContent = diff === 0 ? 'Break Even' : isProfit ? 'Net Profit' : 'Net Loss';
+        main.style.color = diff === 0 ? 'var(--text)' : isProfit ? 'var(--success)' : 'var(--danger)';
+        main.textContent = `${fmtVal(Math.abs(diff), 2)} (${fmtRaw(pct, 2)}%)`;
+        const margin = sp !== 0 ? (diff / sp) * 100 : 0;
+        st.innerHTML = `
+          <div class="stat-box"><div class="k">${isProfit?'Profit':'Loss'} % (on CP)</div><div class="v">${fmtRaw(pct, 2)}%</div></div>
+          <div class="stat-box"><div class="k">Gross Margin (on SP)</div><div class="v">${fmtRaw(margin, 2)}%</div></div>
+        `;
+      }
+      [cpI, spI].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 16. SPLIT BILL & TIP */
+    split(c) {
+      c.innerHTML = `
+        <div class="card">
+          <div><label class="field-label">Total Bill</label><input class="input-box" id="sbBill" type="number" step="any" value="2400" /></div>
+          <div class="row-2">
+            <div><label class="field-label">Tip (%)</label><input class="input-box" id="sbTip" type="number" step="any" value="10" /></div>
+            <div><label class="field-label">People</label><input class="input-box" id="sbPpl" type="number" min="1" step="1" value="4" /></div>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub">Per Person Share</div>
+          <div class="result-main orange" id="sbPer">—</div>
+        </div>
+        <div class="stat-grid" id="sbStats"></div>
+      `;
+      const bI = c.querySelector('#sbBill'), tI = c.querySelector('#sbTip'), pI = c.querySelector('#sbPpl');
+      const per = c.querySelector('#sbPer'), st = c.querySelector('#sbStats');
+      function calc() {
+        const bill = parseFloat(bI.value) || 0;
+        const tipPct = parseFloat(tI.value) || 0;
+        const ppl = Math.max(1, parseInt(pI.value, 10) || 1);
+        const tipAmt = bill * (tipPct / 100);
+        const total = bill + tipAmt;
+        per.textContent = fmtVal(total / ppl, 2);
+        st.innerHTML = `
+          <div class="stat-box"><div class="k">Tip Amount</div><div class="v">${fmtVal(tipAmt, 2)}</div></div>
+          <div class="stat-box"><div class="k">Total with Tip</div><div class="v">${fmtVal(total, 2)}</div></div>
+        `;
+      }
+      [bI, tI, pI].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 17. FUEL COST */
+    fuel(c) {
+      c.innerHTML = `
+        <div class="card">
+          <div><label class="field-label">Trip Distance (km)</label><input class="input-box" id="fuDist" type="number" step="any" value="250" /></div>
+          <div class="row-2">
+            <div><label class="field-label">Mileage (km/L)</label><input class="input-box" id="fuMil" type="number" step="any" value="18" /></div>
+            <div><label class="field-label">Fuel Price (/L)</label><input class="input-box" id="fuPrice" type="number" step="any" value="104" /></div>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub">Total Trip Fuel Cost</div>
+          <div class="result-main" id="fuOut">—</div>
+        </div>
+        <div class="stat-grid" id="fuStats"></div>
+      `;
+      const dI = c.querySelector('#fuDist'), mI = c.querySelector('#fuMil'), pI = c.querySelector('#fuPrice');
+      const out = c.querySelector('#fuOut'), st = c.querySelector('#fuStats');
+      function calc() {
+        const d = parseFloat(dI.value) || 0, m = parseFloat(mI.value) || 0, p = parseFloat(pI.value) || 0;
+        if (m <= 0) { out.textContent = 'Mileage must be > 0'; st.innerHTML = ''; return; }
+        const litres = d / m;
+        const cost = litres * p;
+        out.textContent = fmtVal(cost, 2);
+        st.innerHTML = `
+          <div class="stat-box"><div class="k">Fuel Needed</div><div class="v">${fmtRaw(litres, 2)} L</div></div>
+          <div class="stat-box"><div class="k">Cost per km</div><div class="v">${d > 0 ? fmtVal(cost / d, 2) : '0'}</div></div>
+        `;
+      }
+      [dI, mI, pI].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 18. BMI */
+    bmi(c) {
+      let unit = 'cm';
+      c.innerHTML = `
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-u="cm">Height in cm</button>
+          <button class="pill-tab" data-u="ft">Height in ft / in</button>
+        </div>
+        <div class="card">
+          <div id="bmiCmBox"><label class="field-label">Height (cm)</label><input class="input-box" id="bmiCm" type="number" step="any" value="172" /></div>
+          <div id="bmiFtBox" class="row-2" style="display:none;">
+            <div><label class="field-label">Feet (ft)</label><input class="input-box" id="bmiFt" type="number" step="1" value="5" /></div>
+            <div><label class="field-label">Inches (in)</label><input class="input-box" id="bmiIn" type="number" step="any" value="8" /></div>
+          </div>
+          <div><label class="field-label">Weight (kg)</label><input class="input-box" id="bmiKg" type="number" step="any" value="68" /></div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub">BMI Score</div>
+          <div class="result-main" id="bmiScore">—</div>
+          <div id="bmiCat" style="font-size:15px;font-weight:700;">—</div>
+          <div class="bmi-bar"><div class="bmi-marker" id="bmiMark" style="left:40%;"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+            <span>&lt;18.5</span><span>18.5–24.9</span><span>25–29.9</span><span>30+</span>
+          </div>
+        </div>
+      `;
+      const cmBox = c.querySelector('#bmiCmBox'), ftBox = c.querySelector('#bmiFtBox');
+      const cmI = c.querySelector('#bmiCm'), ftI = c.querySelector('#bmiFt'), inI = c.querySelector('#bmiIn'), kgI = c.querySelector('#bmiKg');
+      const scoreEl = c.querySelector('#bmiScore'), catEl = c.querySelector('#bmiCat'), mark = c.querySelector('#bmiMark');
+
+      function calc() {
+        const kg = parseFloat(kgI.value) || 0;
+        let m = 0;
+        if (unit === 'cm') m = (parseFloat(cmI.value) || 0) / 100;
+        else m = (((parseFloat(ftI.value) || 0) * 12) + (parseFloat(inI.value) || 0)) * 0.0254;
+        if (m <= 0 || kg <= 0) { scoreEl.textContent = '—'; catEl.textContent = 'Enter valid height & weight'; return; }
+        const bmi = kg / (m * m);
+        scoreEl.textContent = bmi.toFixed(1);
+        let cat = '', col = '';
+        if (bmi < 18.5) { cat = 'Underweight'; col = '#00E5FF'; }
+        else if (bmi < 25) { cat = 'Normal Weight'; col = '#00E676'; }
+        else if (bmi < 30) { cat = 'Overweight'; col = '#FFB300'; }
+        else { cat = 'Obese'; col = '#FF4D4F'; }
+        catEl.textContent = cat;
+        catEl.style.color = col;
+        const pct = Math.min(98, Math.max(2, ((bmi - 12) / (38 - 12)) * 100));
+        mark.style.left = pct + '%';
+      }
+
+      c.querySelectorAll('.pill-tab').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('.pill-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        unit = b.dataset.u;
+        cmBox.style.display = unit === 'cm' ? 'block' : 'none';
+        ftBox.style.display = unit === 'ft' ? 'grid' : 'none';
+        calc();
+      }));
+      [cmI, ftI, inI, kgI].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 19. DATE & AGE */
+    date(c) {
+      const todayStr = new Date().toISOString().split('T')[0];
+      c.innerHTML = `
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-m="age">Age Calculator</button>
+          <button class="pill-tab" data-m="diff">Date Difference</button>
+        </div>
+        <div class="card">
+          <div><label class="field-label" id="dtLbl1">Date of Birth</label><input class="input-box" id="dt1" type="date" value="2000-05-15" /></div>
+          <div><label class="field-label" id="dtLbl2">As of Date</label><input class="input-box" id="dt2" type="date" value="${todayStr}" /></div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub" id="dtSub">Exact Age</div>
+          <div class="result-main" id="dtMain">—</div>
+        </div>
+        <div class="stat-grid" id="dtStats"></div>
+      `;
+      let mode = 'age';
+      const d1 = c.querySelector('#dt1'), d2 = c.querySelector('#dt2');
+      const l1 = c.querySelector('#dtLbl1'), l2 = c.querySelector('#dtLbl2');
+      const sub = c.querySelector('#dtSub'), main = c.querySelector('#dtMain'), st = c.querySelector('#dtStats');
+
+      function diffYMD(start, end) {
+        let a = new Date(start), b = new Date(end);
+        if (a > b) [a, b] = [b, a];
+        let y = b.getFullYear() - a.getFullYear();
+        let m = b.getMonth() - a.getMonth();
+        let d = b.getDate() - a.getDate();
+        if (d < 0) {
+          m--;
+          const prevMonthDays = new Date(b.getFullYear(), b.getMonth(), 0).getDate();
+          d += prevMonthDays;
+        }
+        if (m < 0) { y--; m += 12; }
+        const totalDays = Math.round((b - a) / 86400000);
+        return { y, m, d, totalDays };
+      }
+
+      function calc() {
+        if (!d1.value || !d2.value) return;
+        const { y, m, d, totalDays } = diffYMD(d1.value, d2.value);
+        main.textContent = `${y}y ${m}m ${d}d`;
+        if (mode === 'age') {
+          sub.textContent = 'Exact Age';
+          const dob = new Date(d1.value), ref = new Date(d2.value);
+          let nextBday = new Date(ref.getFullYear(), dob.getMonth(), dob.getDate());
+          if (nextBday <= ref) nextBday.setFullYear(ref.getFullYear() + 1);
+          const bdayDays = Math.ceil((nextBday - ref) / 86400000);
+          st.innerHTML = `
+            <div class="stat-box"><div class="k">Next Birthday</div><div class="v">${bdayDays} days</div></div>
+            <div class="stat-box"><div class="k">Total Days Lived</div><div class="v">${totalDays.toLocaleString()}</div></div>
+          `;
+        } else {
+          sub.textContent = 'Date Difference';
+          st.innerHTML = `
+            <div class="stat-box"><div class="k">Total Days</div><div class="v">${totalDays.toLocaleString()}</div></div>
+            <div class="stat-box"><div class="k">Total Weeks</div><div class="v">${fmtRaw(totalDays / 7, 1)}</div></div>
+          `;
+        }
+      }
+
+      c.querySelectorAll('.pill-tab').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('.pill-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        mode = b.dataset.m;
+        l1.textContent = mode === 'age' ? 'Date of Birth' : 'Start Date';
+        l2.textContent = mode === 'age' ? 'As of Date' : 'End Date';
+        calc();
+      }));
+      [d1, d2].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 20. MARKS & CGPA */
+    marks(c) {
+      let mode = 'marks';
+      c.innerHTML = `
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-m="marks">Marks → %</button>
+          <button class="pill-tab" data-m="cgpa">CGPA → %</button>
+        </div>
+        <div id="mkBody"></div>
+      `;
+      const body = c.querySelector('#mkBody');
+
+      function render() {
+        if (mode === 'marks') {
+          body.innerHTML = `
+            <div class="card">
+              <div class="row-2">
+                <div><label class="field-label">Obtained Marks</label><input class="input-box" id="mkObt" type="number" step="any" value="435" /></div>
+                <div><label class="field-label">Total Marks</label><input class="input-box" id="mkTot" type="number" step="any" value="500" /></div>
+              </div>
+            </div>
+            <div class="result-hero">
+              <div class="result-sub">Percentage</div>
+              <div class="result-main" id="mkOut">87%</div>
+            </div>
+          `;
+          const o = body.querySelector('#mkObt'), t = body.querySelector('#mkTot'), out = body.querySelector('#mkOut');
+          const calc = () => {
+            const ov = parseFloat(o.value) || 0, tv = parseFloat(t.value) || 0;
+            out.textContent = tv > 0 ? fmtRaw((ov / tv) * 100, 2) + '%' : 'Total must be > 0';
+          };
+          [o, t].forEach(el => el.addEventListener('input', calc));
+          calc();
+        } else {
+          body.innerHTML = `
+            <div class="card">
+              <div class="row-2">
+                <div><label class="field-label">CGPA (out of 10)</label><input class="input-box" id="cgVal" type="number" step="any" value="8.6" /></div>
+                <div><label class="field-label">Multiplier</label><input class="input-box" id="cgMul" type="number" step="any" value="9.5" /></div>
+              </div>
+            </div>
+            <div class="result-hero">
+              <div class="result-sub">Equivalent Percentage</div>
+              <div class="result-main" id="cgOut">81.7%</div>
+            </div>
+          `;
+          const v = body.querySelector('#cgVal'), m = body.querySelector('#cgMul'), out = body.querySelector('#cgOut');
+          const calc = () => {
+            const cv = parseFloat(v.value) || 0, mv = parseFloat(m.value) || 9.5;
+            out.textContent = fmtRaw(cv * mv, 2) + '%';
+          };
+          [v, m].forEach(el => el.addEventListener('input', calc));
+          calc();
+        }
+      }
+      c.querySelectorAll('.pill-tab').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('.pill-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        mode = b.dataset.m;
+        render();
+      }));
+      render();
+    },
+
+    /* 21. EQUATION SOLVER */
+    equation(c) {
+      let mode = 'quad';
+      c.innerHTML = `
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-m="quad">Quadratic (ax²+bx+c=0)</button>
+          <button class="pill-tab" data-m="lin">Linear (ax+b=c)</button>
+        </div>
+        <div class="card">
+          <div class="row-3">
+            <div><label class="field-label">a</label><input class="input-box" id="eqA" type="number" step="any" value="1" /></div>
+            <div><label class="field-label">b</label><input class="input-box" id="eqB" type="number" step="any" value="-5" /></div>
+            <div><label class="field-label">c</label><input class="input-box" id="eqC" type="number" step="any" value="6" /></div>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub">Roots / Solution</div>
+          <div class="result-main" id="eqOut">—</div>
+        </div>
+        <div class="step-box" id="eqSteps"></div>
+      `;
+      const aI = c.querySelector('#eqA'), bI = c.querySelector('#eqB'), cI = c.querySelector('#eqC');
+      const out = c.querySelector('#eqOut'), steps = c.querySelector('#eqSteps');
+
+      function calc() {
+        const a = parseFloat(aI.value), b = parseFloat(bI.value), cv = parseFloat(cI.value);
+        if ([a, b, cv].some(Number.isNaN)) { out.textContent = 'Enter a, b, c'; steps.textContent = ''; return; }
+        if (mode === 'lin') {
+          if (a === 0) {
+            out.textContent = b === cv ? 'Infinite solutions' : 'No solution';
+            steps.textContent = `${a}x + ${b} = ${cv}`;
+            return;
+          }
+          const x = (cv - b) / a;
+          out.textContent = `x = ${fmtRaw(x, 6)}`;
+          steps.textContent = `Step 1: ${a}x + ${b} = ${cv}\nStep 2: ${a}x = ${cv - b}\nStep 3: x = (${cv - b}) / ${a} = ${fmtRaw(x, 6)}`;
+        } else {
+          if (a === 0) { out.textContent = 'a cannot be 0 for quadratic'; steps.textContent = 'Use Linear mode when a = 0.'; return; }
+          const D = b * b - 4 * a * cv;
+          let stepTxt = `Discriminant D = b² − 4ac\nD = (${b})² − 4(${a})(${cv}) = ${fmtRaw(D, 4)}\n`;
+          if (D > 0) {
+            const x1 = (-b + Math.sqrt(D)) / (2 * a);
+            const x2 = (-b - Math.sqrt(D)) / (2 * a);
+            out.textContent = `x₁ = ${fmtRaw(x1, 4)}, x₂ = ${fmtRaw(x2, 4)}`;
+            stepTxt += `D > 0 → Two distinct real roots:\nx = (−b ± √D) / 2a\nx₁ = ${fmtRaw(x1, 6)}\nx₂ = ${fmtRaw(x2, 6)}`;
+          } else if (D === 0) {
+            const x = -b / (2 * a);
+            out.textContent = `x = ${fmtRaw(x, 4)} (Double root)`;
+            stepTxt += `D = 0 → One real repeated root:\nx = −b / 2a = ${fmtRaw(x, 6)}`;
+          } else {
+            const real = -b / (2 * a);
+            const imag = Math.sqrt(-D) / (2 * a);
+            out.textContent = `${fmtRaw(real, 3)} ± ${fmtRaw(imag, 3)}i`;
+            stepTxt += `D < 0 → Two complex conjugate roots:\nx = ${fmtRaw(real, 4)} ± ${fmtRaw(imag, 4)}i`;
+          }
+          steps.textContent = stepTxt;
+        }
+      }
+
+      c.querySelectorAll('.pill-tab').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('.pill-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        mode = b.dataset.m;
+        calc();
+      }));
+      [aI, bI, cI].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 22. AVERAGE, LCM & HCF */
+    stats(c) {
+      c.innerHTML = `
+        <div class="card">
+          <label class="field-label">Enter numbers separated by commas</label>
+          <input class="input-box" id="stInp" type="text" value="12, 18, 24, 36" />
+        </div>
+        <div id="stErr"></div>
+        <div class="stat-grid" id="stOut"></div>
+      `;
+      const inp = c.querySelector('#stInp'), err = c.querySelector('#stErr'), out = c.querySelector('#stOut');
+      const gcd = (a, b) => b === 0 ? Math.abs(a) : gcd(b, a % b);
+      const lcm = (a, b) => (a === 0 || b === 0) ? 0 : Math.abs(a * b) / gcd(a, b);
+
+      function calc() {
+        err.innerHTML = '';
+        const nums = inp.value.split(',').map(s => s.trim()).filter(Boolean).map(Number);
+        if (!nums.length || nums.some(Number.isNaN)) {
+          err.innerHTML = `<div class="error-banner">Enter valid comma-separated numbers.</div>`;
+          out.innerHTML = '';
+          return;
+        }
+        const sum = nums.reduce((a, b) => a + b, 0);
+        const mean = sum / nums.length;
+        const sorted = [...nums].sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+
+        const allInt = nums.every(Number.isInteger);
+        let hcfVal = 'Integers only', lcmVal = 'Integers only';
+        if (allInt) {
+          hcfVal = nums.reduce((a, b) => gcd(a, b));
+          lcmVal = nums.reduce((a, b) => lcm(a, b));
+        }
+
+        out.innerHTML = `
+          <div class="stat-box"><div class="k">Mean (Average)</div><div class="v" style="color:var(--cyan);">${fmtRaw(mean, 4)}</div></div>
+          <div class="stat-box"><div class="k">Median</div><div class="v">${fmtRaw(median, 4)}</div></div>
+          <div class="stat-box"><div class="k">HCF / GCD</div><div class="v" style="color:var(--orange);">${hcfVal}</div></div>
+          <div class="stat-box"><div class="k">LCM</div><div class="v" style="color:var(--orange);">${lcmVal}</div></div>
+          <div class="stat-box"><div class="k">Sum</div><div class="v">${fmtRaw(sum, 4)}</div></div>
+          <div class="stat-box"><div class="k">Count</div><div class="v">${nums.length}</div></div>
+        `;
+      }
+      inp.addEventListener('input', calc);
+      calc();
+    },
+
+    /* 23. FRACTION CALCULATOR */
+    fraction(c) {
+      c.innerHTML = `
+        <div class="card">
+          <div class="row-2">
+            <div><label class="field-label">Fraction 1 (Num / Den)</label>
+              <div class="row-2"><input class="input-box" id="frN1" type="number" value="3" /><input class="input-box" id="frD1" type="number" value="4" /></div>
+            </div>
+            <div><label class="field-label">Fraction 2 (Num / Den)</label>
+              <div class="row-2"><input class="input-box" id="frN2" type="number" value="2" /><input class="input-box" id="frD2" type="number" value="5" /></div>
+            </div>
+          </div>
+          <div class="preset-row" id="frOps">
+            <button class="preset-btn active" data-op="+">+</button>
+            <button class="preset-btn" data-op="-">−</button>
+            <button class="preset-btn" data-op="*">×</button>
+            <button class="preset-btn" data-op="/">÷</button>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub">Simplified Result</div>
+          <div class="result-main" id="frOut">—</div>
+        </div>
+        <div class="stat-grid" id="frStats"></div>
+      `;
+      let op = '+';
+      const n1I = c.querySelector('#frN1'), d1I = c.querySelector('#frD1'), n2I = c.querySelector('#frN2'), d2I = c.querySelector('#frD2');
+      const out = c.querySelector('#frOut'), st = c.querySelector('#frStats');
+      const gcd = (a, b) => b === 0 ? Math.abs(a) : gcd(b, a % b);
+
+      function calc() {
+        const n1 = parseInt(n1I.value, 10) || 0, d1 = parseInt(d1I.value, 10);
+        const n2 = parseInt(n2I.value, 10) || 0, d2 = parseInt(d2I.value, 10);
+        if (!d1 || !d2) { out.textContent = 'Denominator cannot be 0'; st.innerHTML = ''; return; }
+        let rn, rd;
+        if (op === '+') { rn = n1 * d2 + n2 * d1; rd = d1 * d2; }
+        else if (op === '-') { rn = n1 * d2 - n2 * d1; rd = d1 * d2; }
+        else if (op === '*') { rn = n1 * n2; rd = d1 * d2; }
+        else {
+          if (n2 === 0) { out.textContent = 'Cannot divide by 0'; st.innerHTML = ''; return; }
+          rn = n1 * d2; rd = d1 * n2;
+        }
+        if (rd < 0) { rn = -rn; rd = -rd; }
+        const g = gcd(rn, rd);
+        rn /= g; rd /= g;
+        out.textContent = rd === 1 ? `${rn}` : `${rn} / ${rd}`;
+        const dec = rn / rd;
+        const whole = Math.trunc(dec);
+        const rem = Math.abs(rn % rd);
+        const mixed = (Math.abs(rn) > rd && rd !== 1) ? `${whole} ${rem}/${rd}` : '—';
+        st.innerHTML = `
+          <div class="stat-box"><div class="k">Decimal</div><div class="v">${fmtRaw(dec, 6)}</div></div>
+          <div class="stat-box"><div class="k">Mixed Number</div><div class="v">${mixed}</div></div>
+        `;
+      }
+
+      c.querySelectorAll('#frOps .preset-btn').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('#frOps .preset-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        op = b.dataset.op;
+        calc();
+      }));
+      [n1I, d1I, n2I, d2I].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 24. RATIO & PROPORTION */
+    ratio(c) {
+      let mode = 'simp';
+      c.innerHTML = `
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-m="simp">Simplify A : B</button>
+          <button class="pill-tab" data-m="prop">Solve A : B = C : X</button>
+        </div>
+        <div class="card">
+          <div class="row-3">
+            <div><label class="field-label">A</label><input class="input-box" id="rtA" type="number" step="any" value="18" /></div>
+            <div><label class="field-label">B</label><input class="input-box" id="rtB" type="number" step="any" value="24" /></div>
+            <div id="rtCBox" style="display:none;"><label class="field-label">C</label><input class="input-box" id="rtC" type="number" step="any" value="30" /></div>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub" id="rtSub">Simplified Ratio</div>
+          <div class="result-main" id="rtOut">3 : 4</div>
+        </div>
+      `;
+      const aI = c.querySelector('#rtA'), bI = c.querySelector('#rtB'), cI = c.querySelector('#rtC'), cBox = c.querySelector('#rtCBox');
+      const sub = c.querySelector('#rtSub'), out = c.querySelector('#rtOut');
+      const gcd = (a, b) => b === 0 ? Math.abs(a) : gcd(b, a % b);
+
+      function calc() {
+        const a = parseFloat(aI.value), b = parseFloat(bI.value), cv = parseFloat(cI.value);
+        if (Number.isNaN(a) || Number.isNaN(b)) { out.textContent = '—'; return; }
+        if (mode === 'simp') {
+          sub.textContent = 'Simplified Ratio';
+          if (b === 0) { out.textContent = 'B cannot be 0'; return; }
+          if (Number.isInteger(a) && Number.isInteger(b)) {
+            const g = gcd(a, b);
+            out.textContent = `${a / g} : ${b / g}`;
+          } else {
+            out.textContent = `${fmtRaw(a / b, 4)} : 1`;
+          }
+        } else {
+          sub.textContent = 'Solved Value (X)';
+          if (a === 0) { out.textContent = 'A cannot be 0'; return; }
+          const x = (b * cv) / a;
+          out.textContent = `X = ${fmtRaw(x, 4)}`;
+        }
+      }
+
+      c.querySelectorAll('.pill-tab').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('.pill-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        mode = b.dataset.m;
+        cBox.style.display = mode === 'prop' ? 'block' : 'none';
+        calc();
+      }));
+      [aI, bI, cI].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 25. GEOMETRY (2D & 3D) */
+    geometry(c) {
+      let dim = '2d';
+      const SHAPES_2D = {
+        circle: { name: 'Circle', fields: [['r', 'Radius (r)', 7]], calc: ({ r }) => ({ Area: Math.PI * r * r, Circumference: 2 * Math.PI * r }) },
+        rect: { name: 'Rectangle', fields: [['l', 'Length (l)', 10], ['w', 'Width (w)', 6]], calc: ({ l, w }) => ({ Area: l * w, Perimeter: 2 * (l + w) }) },
+        tri: { name: 'Triangle', fields: [['b', 'Base (b)', 8], ['h', 'Height (h)', 5], ['s1', 'Side 1', 6], ['s2', 'Side 2', 7]], calc: ({ b, h, s1, s2 }) => ({ Area: 0.5 * b * h, Perimeter: b + s1 + s2 }) },
+        trap: { name: 'Trapezium', fields: [['a', 'Base a', 6], ['b', 'Base b', 10], ['h', 'Height (h)', 5], ['s1', 'Side c', 5.5], ['s2', 'Side d', 5.5]], calc: ({ a, b, h, s1, s2 }) => ({ Area: 0.5 * (a + b) * h, Perimeter: a + b + s1 + s2 }) }
+      };
+      const SHAPES_3D = {
+        cube: { name: 'Cube', fields: [['a', 'Side (a)', 5]], calc: ({ a }) => ({ Volume: a ** 3, 'Surface Area': 6 * a * a }) },
+        cyl: { name: 'Cylinder', fields: [['r', 'Radius (r)', 4], ['h', 'Height (h)', 10]], calc: ({ r, h }) => ({ Volume: Math.PI * r * r * h, 'Surface Area': 2 * Math.PI * r * (r + h) }) },
+        cone: { name: 'Cone', fields: [['r', 'Radius (r)', 4], ['h', 'Height (h)', 9]], calc: ({ r, h }) => { const l = Math.hypot(r, h); return { Volume: (Math.PI * r * r * h) / 3, 'Surface Area': Math.PI * r * (r + l) }; } },
+        sphere: { name: 'Sphere', fields: [['r', 'Radius (r)', 6]], calc: ({ r }) => ({ Volume: (4 / 3) * Math.PI * (r ** 3), 'Surface Area': 4 * Math.PI * r * r }) }
+      };
+
+      c.innerHTML = `
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-d="2d">2D Shapes</button>
+          <button class="pill-tab" data-d="3d">3D Shapes</button>
+        </div>
+        <div class="card">
+          <div><label class="field-label">Shape</label><select class="select-box" id="geoShape"></select></div>
+          <div class="row-2" id="geoFields"></div>
+        </div>
+        <div class="stat-grid" id="geoOut"></div>
+      `;
+      const shSel = c.querySelector('#geoShape'), fWrap = c.querySelector('#geoFields'), out = c.querySelector('#geoOut');
+
+      function loadShapes() {
+        const dict = dim === '2d' ? SHAPES_2D : SHAPES_3D;
+        shSel.innerHTML = Object.keys(dict).map(k => `<option value="${k}">${dict[k].name}</option>`).join('');
+        loadFields();
+      }
+
+      function loadFields() {
+        const dict = dim === '2d' ? SHAPES_2D : SHAPES_3D;
+        const shape = dict[shSel.value];
+        fWrap.innerHTML = shape.fields.map(([id, lbl, def]) => `
+          <div><label class="field-label">${lbl}</label><input class="input-box geo-inp" data-k="${id}" type="number" step="any" value="${def}" /></div>
+        `).join('');
+        fWrap.querySelectorAll('.geo-inp').forEach(el => el.addEventListener('input', calc));
+        calc();
+      }
+
+      function calc() {
+        const dict = dim === '2d' ? SHAPES_2D : SHAPES_3D;
+        const shape = dict[shSel.value];
+        const vals = {};
+        fWrap.querySelectorAll('.geo-inp').forEach(el => { vals[el.dataset.k] = parseFloat(el.value) || 0; });
+        const res = shape.calc(vals);
+        out.innerHTML = Object.entries(res).map(([k, v]) => `
+          <div class="stat-box"><div class="k">${k}</div><div class="v" style="color:var(--cyan);">${fmtRaw(v, 4)}</div></div>
+        `).join('');
+      }
+
+      c.querySelectorAll('.pill-tab').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('.pill-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        dim = b.dataset.d;
+        loadShapes();
+      }));
+      shSel.addEventListener('change', loadFields);
+      loadShapes();
+    },
+
+    /* 26. POWER */
+    power(c) {
+      buildUnitConverter(c, {
+        w: { name: 'Watt (W)', short: 'W', factor: 1 },
+        kw: { name: 'Kilowatt (kW)', short: 'kW', factor: 1000 },
+        mw: { name: 'Megawatt (MW)', short: 'MW', factor: 1e6 },
+        hp: { name: 'Horsepower (hp)', short: 'hp', factor: 745.699872 },
+        btu: { name: 'BTU / hour', short: 'BTU/h', factor: 0.29307107 },
+        cal: { name: 'Calorie / sec', short: 'cal/s', factor: 4.184 }
+      }, 'kw', 'hp');
+    },
+
+    /* 27. PRESSURE */
+    pressure(c) {
+      buildUnitConverter(c, {
+        pa: { name: 'Pascal (Pa)', short: 'Pa', factor: 1 },
+        kpa: { name: 'Kilopascal (kPa)', short: 'kPa', factor: 1000 },
+        bar: { name: 'Bar', short: 'bar', factor: 100000 },
+        psi: { name: 'PSI (lb/in²)', short: 'psi', factor: 6894.75729 },
+        atm: { name: 'Atmosphere (atm)', short: 'atm', factor: 101325 },
+        mmhg: { name: 'mmHg (Torr)', short: 'mmHg', factor: 133.322368 }
+      }, 'bar', 'psi');
+    },
+
+    /* 28. SIP / RETURNS */
+    sip(c) {
+      c.innerHTML = `
+        <div class="card">
+          <div><label class="field-label">Monthly Investment (SIP)</label><input class="input-box" id="sipAmt" type="number" step="any" value="5000" inputmode="decimal" /></div>
+          <div class="row-2">
+            <div><label class="field-label">Expected Return (% p.a.)</label><input class="input-box" id="sipRate" type="number" step="any" value="12" inputmode="decimal" /></div>
+            <div><label class="field-label">Tenure (Years)</label><input class="input-box" id="sipYrs" type="number" step="any" value="10" inputmode="decimal" /></div>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub">Total Future Value</div>
+          <div class="result-main orange" id="sipTotal">—</div>
+        </div>
+        <div class="stat-grid" id="sipStats"></div>
+      `;
+      const aI = c.querySelector('#sipAmt'), rI = c.querySelector('#sipRate'), yI = c.querySelector('#sipYrs');
+      const totEl = c.querySelector('#sipTotal'), st = c.querySelector('#sipStats');
+
+      function calc() {
+        const P = parseFloat(aI.value) || 0;
+        const R = parseFloat(rI.value) || 0;
+        const Y = parseFloat(yI.value) || 0;
+        const n = Math.round(Y * 12);
+        if (P <= 0 || n <= 0) { totEl.textContent = '—'; st.innerHTML = ''; return; }
+        const invested = P * n;
+        const i = R / 12 / 100;
+        const fv = i === 0 ? invested : P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+        const gains = fv - invested;
+        totEl.textContent = fmtVal(fv, 0);
+        st.innerHTML = `
+          <div class="stat-box"><div class="k">Total Invested</div><div class="v">${fmtVal(invested, 0)}</div></div>
+          <div class="stat-box"><div class="k">Est. Returns</div><div class="v" style="color:var(--success);">${fmtVal(gains, 0)}</div></div>
+        `;
+      }
+      [aI, rI, yI].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 29. UNIT PRICE */
+    unitprice(c) {
+      c.innerHTML = `
+        <div class="card">
+          <div class="field-label" style="color:var(--cyan);">Item A</div>
+          <div class="row-2">
+            <div><label class="field-label">Price</label><input class="input-box" id="upPA" type="number" step="any" value="120" inputmode="decimal" /></div>
+            <div><label class="field-label">Quantity / Weight</label><input class="input-box" id="upQA" type="number" step="any" value="500" inputmode="decimal" /></div>
+          </div>
+          <div class="field-label" style="color:var(--orange);margin-top:4px;">Item B</div>
+          <div class="row-2">
+            <div><label class="field-label">Price</label><input class="input-box" id="upPB" type="number" step="any" value="210" inputmode="decimal" /></div>
+            <div><label class="field-label">Quantity / Weight</label><input class="input-box" id="upQB" type="number" step="any" value="1000" inputmode="decimal" /></div>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub">Best Value</div>
+          <div class="result-main" id="upBest">—</div>
+        </div>
+        <div class="stat-grid" id="upStats"></div>
+      `;
+      const pA = c.querySelector('#upPA'), qA = c.querySelector('#upQA'), pB = c.querySelector('#upPB'), qB = c.querySelector('#upQB');
+      const best = c.querySelector('#upBest'), st = c.querySelector('#upStats');
+
+      function calc() {
+        const pa = parseFloat(pA.value) || 0, qa = parseFloat(qA.value) || 0;
+        const pb = parseFloat(pB.value) || 0, qb = parseFloat(qB.value) || 0;
+        if (qa <= 0 || qb <= 0) { best.textContent = 'Quantity must be > 0'; st.innerHTML = ''; return; }
+        const ua = pa / qa, ub = pb / qb;
+        if (Math.abs(ua - ub) < 1e-9) {
+          best.textContent = 'Same Unit Price';
+          best.style.color = 'var(--text)';
+        } else if (ua < ub) {
+          const save = ((ub - ua) / ub) * 100;
+          best.textContent = `Item A (${fmtRaw(save, 1)}% cheaper)`;
+          best.style.color = 'var(--cyan)';
+        } else {
+          const save = ((ua - ub) / ua) * 100;
+          best.textContent = `Item B (${fmtRaw(save, 1)}% cheaper)`;
+          best.style.color = 'var(--orange)';
+        }
+        st.innerHTML = `
+          <div class="stat-box"><div class="k">Item A / unit</div><div class="v">${fmtRaw(ua, 4)}</div></div>
+          <div class="stat-box"><div class="k">Item B / unit</div><div class="v">${fmtRaw(ub, 4)}</div></div>
+        `;
+      }
+      [pA, qA, pB, qB].forEach(el => el.addEventListener('input', calc));
+      calc();
+    },
+
+    /* 30. CALORIES / BMR */
+    bmr(c) {
+      let gender = 'm';
+      c.innerHTML = `
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-g="m">Male</button>
+          <button class="pill-tab" data-g="f">Female</button>
+        </div>
+        <div class="card">
+          <div class="row-3">
+            <div><label class="field-label">Age (yrs)</label><input class="input-box" id="bmAge" type="number" step="1" value="26" /></div>
+            <div><label class="field-label">Weight (kg)</label><input class="input-box" id="bmWt" type="number" step="any" value="70" /></div>
+            <div><label class="field-label">Height (cm)</label><input class="input-box" id="bmHt" type="number" step="any" value="175" /></div>
+          </div>
+          <div>
+            <label class="field-label">Activity Level</label>
+            <select class="select-box" id="bmAct">
+              <option value="1.2">Sedentary (little/no exercise)</option>
+              <option value="1.375">Light (1–3 days/week)</option>
+              <option value="1.55" selected>Moderate (3–5 days/week)</option>
+              <option value="1.725">Active (6–7 days/week)</option>
+              <option value="1.9">Very Active (athlete/physical job)</option>
+            </select>
+          </div>
+        </div>
+        <div class="result-hero">
+          <div class="result-sub">Daily Maintenance (TDEE)</div>
+          <div class="result-main orange" id="bmTdee">—</div>
+        </div>
+        <div class="stat-grid" id="bmStats"></div>
+      `;
+      const ageI = c.querySelector('#bmAge'), wtI = c.querySelector('#bmWt'), htI = c.querySelector('#bmHt'), actI = c.querySelector('#bmAct');
+      const tdeeEl = c.querySelector('#bmTdee'), st = c.querySelector('#bmStats');
+
+      function calc() {
+        const age = parseFloat(ageI.value) || 0, wt = parseFloat(wtI.value) || 0, ht = parseFloat(htI.value) || 0;
+        const mult = parseFloat(actI.value) || 1.2;
+        if (age <= 0 || wt <= 0 || ht <= 0) { tdeeEl.textContent = '—'; st.innerHTML = ''; return; }
+        const bmr = 10 * wt + 6.25 * ht - 5 * age + (gender === 'm' ? 5 : -161);
+        const tdee = bmr * mult;
+        tdeeEl.textContent = `${Math.round(tdee).toLocaleString()} kcal/day`;
+        st.innerHTML = `
+          <div class="stat-box"><div class="k">Basal BMR</div><div class="v">${Math.round(bmr).toLocaleString()} kcal</div></div>
+          <div class="stat-box"><div class="k">Mild Loss (−250)</div><div class="v" style="color:var(--cyan);">${Math.round(tdee - 250).toLocaleString()} kcal</div></div>
+          <div class="stat-box"><div class="k">Weight Loss (−500)</div><div class="v" style="color:var(--success);">${Math.round(tdee - 500).toLocaleString()} kcal</div></div>
+          <div class="stat-box"><div class="k">Lean Gain (+300)</div><div class="v" style="color:var(--orange);">${Math.round(tdee + 300).toLocaleString()} kcal</div></div>
+        `;
+      }
+
+      c.querySelectorAll('.pill-tab').forEach(b => b.addEventListener('click', () => {
+        c.querySelectorAll('.pill-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        gender = b.dataset.g;
+        calc();
+      }));
+      [ageI, wtI, htI, actI].forEach(el => el.addEventListener('input', calc));
+      calc();
+    }
+  };
+
+  /* Init */
+  updateDisplay();
+})();
+</script>
+
+
+</body></html>
