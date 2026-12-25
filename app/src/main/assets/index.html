@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Universal Calculator &amp; Converter</title>
-<style data-stitch-css-vh="d22804c80be1f620===
+<style data-stitch-css-vh="f0740473cc543f1d===
   :root {
     --bg: #000000;
     --surface: #121212;
@@ -24,6 +24,7 @@
     --radius-sm: 10px;
     --font-sans: system-ui, -apple-system, BlinkMacSystemFont, &#34;Segoe UI&#34;, Roboto, Helvetica, Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --app-h: 100dvh;
   }
 
   * {
@@ -34,7 +35,7 @@
   }
 
   html, body {
-    height: 100dvh;
+    height: var(--app-h, 100dvh);
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
@@ -60,7 +61,7 @@
   .app {
     width: 100%;
     max-width: 430px;
-    height: 100dvh;
+    height: var(--app-h, 100dvh);
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -140,13 +141,13 @@
 
   /* ==================== CALCULATOR VIEW ==================== */
   .calc-display {
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: 0.35 1 110px;
+    min-height: 80px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-end;
-    padding: 8px 20px 12px;
+    padding: 8px 20px 10px;
     gap: 6px;
     overflow: hidden;
   }
@@ -156,7 +157,6 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: auto;
   }
 
   .angle-pill {
@@ -212,7 +212,7 @@
   .sci-panel {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: clamp(6px, 1dvh, 8px);
+    gap: clamp(6px, 0.9dvh, 8px);
     padding: 0 14px;
     max-height: 0;
     opacity: 0;
@@ -222,14 +222,14 @@
   }
 
   .sci-panel.open {
-    max-height: clamp(130px, 21dvh, 175px);
+    max-height: clamp(120px, 20dvh, 168px);
     opacity: 1;
-    padding: 6px 14px 10px;
+    padding: 6px 14px 8px;
   }
 
   .sci-key {
     position: relative;
-    height: clamp(34px, 4.8dvh, 42px);
+    height: clamp(32px, 4.4dvh, 40px);
     border-radius: 12px;
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -272,14 +272,17 @@
   .keypad {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: clamp(8px, 1.3dvh, 12px);
-    padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-    flex-shrink: 0;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: clamp(8px, 1.2dvh, 12px);
+    padding: 6px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    flex: 1 1 0;
+    min-height: 0;
   }
 
   .key {
     position: relative;
-    height: clamp(54px, 8.2dvh, 76px);
+    height: 100%;
+    min-height: 0;
     border-radius: 20px;
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -363,7 +366,6 @@
   }
 
   .sci-open .key {
-    height: clamp(44px, 6.4dvh, 58px);
     border-radius: 16px;
     font-size: 20px;
   }
@@ -1052,6 +1054,7 @@
     --radius-sm: 10px;
     --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --app-h: 884px;
   }
 
   * {
@@ -1062,7 +1065,7 @@
   }
 
   html, body {
-    height: 884px;
+    height: var(--app-h, 884px);
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
@@ -1088,7 +1091,7 @@
   .app {
     width: 100%;
     max-width: 430px;
-    height: 884px;
+    height: var(--app-h, 884px);
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -1168,13 +1171,13 @@
 
   /* ==================== CALCULATOR VIEW ==================== */
   .calc-display {
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: 0.35 1 110px;
+    min-height: 80px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-end;
-    padding: 8px 20px 12px;
+    padding: 8px 20px 10px;
     gap: 6px;
     overflow: hidden;
   }
@@ -1184,7 +1187,6 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: auto;
   }
 
   .angle-pill {
@@ -1240,7 +1242,7 @@
   .sci-panel {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: clamp(6px, 8px, 8px);
+    gap: clamp(6px, 7px, 8px);
     padding: 0 14px;
     max-height: 0;
     opacity: 0;
@@ -1250,14 +1252,14 @@
   }
 
   .sci-panel.open {
-    max-height: clamp(130px, 185px, 175px);
+    max-height: clamp(120px, 176px, 168px);
     opacity: 1;
-    padding: 6px 14px 10px;
+    padding: 6px 14px 8px;
   }
 
   .sci-key {
     position: relative;
-    height: clamp(34px, 42px, 42px);
+    height: clamp(32px, 38px, 40px);
     border-radius: 12px;
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1300,14 +1302,17 @@
   .keypad {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: clamp(8px, 11px, 12px);
-    padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-    flex-shrink: 0;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: clamp(8px, 10px, 12px);
+    padding: 6px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    flex: 1 1 0;
+    min-height: 0;
   }
 
   .key {
     position: relative;
-    height: clamp(54px, 72px, 76px);
+    height: 100%;
+    min-height: 0;
     border-radius: 20px;
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1391,7 +1396,6 @@
   }
 
   .sci-open .key {
-    height: clamp(44px, 56px, 58px);
     border-radius: 16px;
     font-size: 20px;
   }
@@ -4442,6 +4446,14 @@
   };
 
   /* Init */
+  function syncAppHeight() {
+    const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    if (h > 0) document.documentElement.style.setProperty('--app-h', `${Math.round(h)}px`);
+  }
+  syncAppHeight();
+  window.addEventListener('resize', syncAppHeight);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncAppHeight);
+
   updateDisplay();
 })();
 </script>
